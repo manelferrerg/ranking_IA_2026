@@ -1,13 +1,6 @@
 {
  "publicado": "2026-12-24",
- "enlaces": {
-  "youcut": {
-   "desde": "2026-12-24",
-   "ultima": "2026-12-24",
-   "dias": 1,
-   "motivo": "error 404"
-  }
- },
+ "enlaces": {},
  "redirige": {
   "chat:mimo": "mi.com"
  },
@@ -165,12 +158,6 @@
    "enlace": "https://huggingface.co/chat/models/mistralai/NemoChonk-Flash-422B-A24B-Preview"
   },
   {
-   "id": "~recursive/flint-latest",
-   "visto": "2026-12-02",
-   "donde": "OpenRouter, gratis",
-   "enlace": "https://openrouter.ai/~recursive/flint-latest:free"
-  },
-  {
    "id": "scaledown/toolcall",
    "visto": "2026-12-01",
    "donde": "OpenRouter, gratis",
@@ -250,7 +237,29 @@
   "meitu": "App Store",
   "wink": "App Store",
   "hypic": "App Store",
-  "nova": "App Store"
+  "nova": "App Store",
+  "youcut": "web",
+  "claude": "App Store",
+  "canva": "App Store",
+  "perplexity": "App Store",
+  "superhuman": "App Store",
+  "adobe-express": "App Store",
+  "elevenlabs": "App Store",
+  "deepseek": "App Store",
+  "meta-ai": "App Store",
+  "replit": "App Store",
+  "lovable": "App Store",
+  "genspark": "App Store",
+  "photoroom": "App Store",
+  "dola": "App Store",
+  "meshy": "App Store",
+  "yandex-browser-con-alice": "App Store",
+  "character-ai": "App Store",
+  "remini": "App Store",
+  "photomath": "App Store",
+  "faceapp": "App Store",
+  "snow": "App Store",
+  "facemoji-keyboard": "App Store"
  },
  "revisado": true
 }

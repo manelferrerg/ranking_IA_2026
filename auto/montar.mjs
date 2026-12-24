@@ -1,7 +1,7 @@
 // Monta index.html a partir de plantilla.html y de los archivos de datos/.
 // Si los datos tienen un error (puestos repetidos, avisos que no existen…), se para sin escribir nada.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { RAIZ, leer, guardar, hoyEnMadrid } from './comun.mjs';
+import { RAIZ, leer, guardar, hoyEnMadrid, diasEntre } from './comun.mjs';
 
 const productos = leer('productos'), avisos = leer('avisos'), chats = leer('chats'), enEspera = leer('chats-en-espera');
 const novedades = leer('novedades'), clas = leer('clasificaciones'), estado = leer('estado'), como = leer('como-se-hizo');
@@ -140,7 +140,10 @@ const secciones = [
   seccion('como', 'Cómo se hizo', 'light-dark(#111,#34343a)', '', comoSeHizo),
 ].join('\n');
 
-const primero = productos[0], ultima = novedades.find(n => n.producto) || novedades[0], lider = clas.arena.texto;
+// En la cabecera, la novedad de los últimos días que afecta al producto mejor situado.
+const puesto = n => productoPor.get(n.producto)?.n ?? Infinity;
+const destacada = novedades.filter(n => diasEntre(n.fecha, novedades[0].fecha) <= 7).sort((a, b) => puesto(a) - puesto(b))[0];
+const primero = productos[0], lider = clas.arena.texto;
 const tira = (id, antes, texto) => `<button type="button" data-ir="${id}"><span>${antes} <b>${esc(texto)}</b> ›</span></button>`;
 const tiposUnicos = [...new Set(productos.flatMap(p => p.types.split(' · ').map(t => t.replace(/ \(.*/, ''))))].filter(t => t !== 'Otro').sort((a, b) => a.localeCompare(b, 'es'));
 const opciones = (todas, l) => `<option value="">${todas}</option>` + l.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
@@ -150,7 +153,7 @@ const piezas = {
   ICONO: icono,
   SUBTITULO: `${productos.length} productos de inteligencia artificial generativa, ordenados por relevancia`,
   ESTADO: `Último cambio publicado el ${fechaLarga(estado.publicado)}.`,
-  TIRAS: tira('novedades', 'Lo último:', ultima.titulo) + tira(`p-${primero.id}`, 'Número 1 del ranking:', `${separar(primero.name)[0]}, con un ${primero.score}`) + (lider ? tira('clasificaciones', 'Mejor modelo según Arena:', lider.filas[0].modelo) : ''),
+  TIRAS: tira('novedades', 'Novedad destacada:', destacada.titulo) + tira(`p-${primero.id}`, 'Número 1 del ranking:', `${separar(primero.name)[0]}, con un ${primero.score}`) + (lider ? tira('clasificaciones', 'Mejor modelo según Arena:', lider.filas[0].modelo) : ''),
   TIPOS: opciones('Todos los tipos', [...tiposUnicos.map(t => [t, mayus(t)]), ['Otro', 'Otro']]),
   ORIGENES: opciones('Todos los orígenes', [...new Set(productos.map(p => p.origin))].map(o => [o, o])),
   SECCIONES: secciones,
