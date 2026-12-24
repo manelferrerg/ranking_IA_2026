@@ -1,2 +1,28 @@
-# ranking_IA_2026
-Ranking IA Generativa 2026
+# Ranking IA Generativa
+
+Página: https://manelferrerg.github.io/ranking_IA_2026/
+
+La página se monta sola a partir de los datos. `index.html` no se edita a mano.
+
+| Qué quieres cambiar | Dónde |
+| --- | --- |
+| Notas, puestos, precios y enlaces de los productos | `datos/productos.json` |
+| Avisos | `datos/avisos.json` |
+| Chats sin interfaz propia | `datos/chats.json` y `datos/chats-en-espera.json` |
+| Novedades | `datos/novedades.json` |
+| Textos de «Cómo se hizo» | `datos/como-se-hizo.json` |
+| Diseño | `plantilla.html` |
+
+Después, `node auto/montar.mjs` rehace la página. Si no lo ejecutas, lo hace GitHub a la mañana siguiente.
+
+## Revisión diaria
+
+GitHub ejecuta `auto/actualizar.sh` cada mañana a las 7:45 de Madrid (8:45 en verano). También se puede lanzar a mano en **Actions > Revisar el ranking cada mañana > Run workflow**.
+
+- Prueba todos los enlaces. Avisa de los que llevan tres días sin abrirse y de los que pasan a otra web.
+- Busca modelos nuevos en HuggingChat y OpenRouter, y comprueba cuáles son gratis.
+- Guarda los 10 primeros de cada clasificación de [Arena](https://arena.ai/leaderboard).
+
+Solo publica si algo ha cambiado. Nunca toca las notas ni los puestos. Lo que va apuntando está en `datos/estado.json` y `datos/clasificaciones.json`.
+
+Datos de Arena: [lmarena-ai/leaderboard-dataset](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset), licencia CC BY 4.0.

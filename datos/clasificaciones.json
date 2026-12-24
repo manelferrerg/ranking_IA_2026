@@ -1,0 +1,57 @@
+{
+ "arena": {},
+ "trafico": {
+  "fecha": "2026-11",
+  "fuente": "https://officechai.com/ai/claude-takes-share-from-both-chatgpt-and-gemini-in-generative-ai-traffic-in-november-2026-similarweb-data/",
+  "filas": [
+   [
+    "ChatGPT",
+    "chatgpt",
+    66.0,
+    55.6
+   ],
+   [
+    "Gemini",
+    "gemini",
+    20.5,
+    23.6
+   ],
+   [
+    "Claude",
+    "claude",
+    2.0,
+    13.2
+   ],
+   [
+    "DeepSeek",
+    "deepseek",
+    3.9,
+    3.3
+   ],
+   [
+    "Grok",
+    "grok",
+    3.2,
+    1.8
+   ],
+   [
+    "Meta AI",
+    "meta-ai",
+    0.3,
+    1.1
+   ],
+   [
+    "Perplexity",
+    "perplexity",
+    2.1,
+    0.8
+   ],
+   [
+    "Copilot",
+    "microsoft-copilot",
+    1.2,
+    0.1
+   ]
+  ]
+ }
+}
