@@ -128,14 +128,18 @@ async function revisarEnlaces() {
     if (!vistos[clave]) { delete estado.enlaces[clave]; delete estado.redirige[clave]; }
 }
 
-// Las fichas de la App Store dicen en qué idiomas está cada app.
+// Las fichas de la App Store dicen en qué idiomas está cada app. El número de la app sale del
+// campo «app» del producto o de su enlace, y se pregunta por todas las de un país a la vez.
 async function revisarIdiomas() {
-  const apps = productos
-    .map(p => ({ id: p.id, app: p.url.match(/apps\.apple\.com\/.*id(\d+)/)?.[1], pais: p.url.match(/apps\.apple\.com\/([a-z]{2})\//)?.[1] || 'us' }))
-    .filter(p => p.app && !estado.espanol[p.id]);
-  for (const a of apps) {
-    const r = await pedirJSON(`https://itunes.apple.com/lookup?id=${a.app}&country=${a.pais}`);
-    if (r.results?.[0]?.languageCodesISO2A?.includes('ES')) estado.espanol[a.id] = 'App Store';
+  const apps = productos.filter(p => !p.cerrado && !estado.espanol[p.id]).map(p => {
+    const [, pais, app] = p.url.match(/apps\.apple\.com\/([a-z]{2})\/.*id(\d+)/) || [];
+    return { id: p.id, app: p.app || app, pais: p.app ? 'es' : pais };
+  }).filter(a => a.app);
+  for (const pais of new Set(apps.map(a => a.pais))) {
+    const suyas = apps.filter(a => a.pais === pais);
+    const r = await pedirJSON(`https://itunes.apple.com/lookup?id=${suyas.map(a => a.app).join(',')}&country=${pais}`);
+    for (const ficha of r.results) if (ficha.languageCodesISO2A?.includes('ES'))
+      estado.espanol[suyas.find(a => a.app === String(ficha.trackId)).id] = 'App Store';
   }
   resumen.push(`Idiomas: ${Object.keys(estado.espanol).length} productos ofrecen español.`);
 }
@@ -172,7 +176,7 @@ async function revisarChats() {
     ...enHF.map(m => ({ id: m.id, donde: 'HuggingChat', enlace: `https://huggingface.co/chat/models/${m.id}`, fecha: m.created ? cuandoSale(m.created) : null })),
     ...enOR.filter(m => m.id.endsWith(':free') && (m.architecture?.output_modalities || ['text']).includes('text'))
       .map(m => ({ id: m.id.replace(/:free$/, ''), donde: 'OpenRouter, gratis', enlace: `https://openrouter.ai/${m.id}`, fecha: cuandoSale(m.created) })),
-  ].filter(m => !CON_CHAT_PROPIO.has(m.id.split('/')[0].toLowerCase()) && !conocidos.has(plano(m.id)));
+  ].filter(m => !m.id.startsWith('~') && !CON_CHAT_PROPIO.has(m.id.split('/')[0].toLowerCase()) && !conocidos.has(plano(m.id)));
 
   const anteriores = new Map(estado.detectados.map(d => [d.id, d]));
   const detectados = new Map();
