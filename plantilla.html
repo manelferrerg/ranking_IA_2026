@@ -205,11 +205,14 @@ function decir(texto, boton, accion) {
 /* Filtros */
 // «fichas» son las completas, una por producto o chat. En el ranking general hay otra fila de cada
 // producto, solo con la línea que se ve plegada: lleva el mismo data-id.
-const filas = todos('.fila[data-id]'), fichas = filas.filter(f => f.dataset.n), productos = fichas.filter(f => f.dataset.p);
+const filas = todos('.fila[data-id]'), fichas = filas.filter(f => f.dataset.n), productos = todos('.tipo .fila');
 const ficha = new Map(fichas.map(f => [f.dataset.id, f])), generales = todos('#ranking .fila[data-id]'), casa = new Map(generales.map(f => [f, f.parentNode]));
 const secciones = todos('.sec'), grupos = todos('.sec .grp');
 const sinTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const activos = new Set();
+// Los productos cerrados no tienen puesto: se cuentan aparte.
+const cerrada = f => f.classList.contains('cerrada'), cerradas = n => `${n} cerrada${n > 1 ? 's' : ''}`;
+const contar = l => { const ven = l.filter(f => !f.hidden), c = ven.filter(cerrada).length; return [ven.length - c, c]; };
 // Mientras hay un filtro, «previo» recuerda qué quiere abierto la persona, para dejarlo así al quitarlo.
 let previo = null;
 const poner = (d, abierto) => { d.open = abierto; if (previo?.has(d)) previo.set(d, abierto); };
@@ -230,9 +233,9 @@ function filtrar() {
     g.hidden = !n; const c = g.querySelector('.cuantos'); if (c) c.textContent = n;
   }
   for (const s of todos('.sec[data-filtra]')) {
-    const suyas = filas.filter(f => s.contains(f) && !ocultas.has(f.dataset.id)), n = suyas.filter(f => !f.hidden).length;
-    s.querySelector('.n').textContent = hay ? `${n} de ${suyas.length}` : suyas.length;
-    s.querySelector('.vacio').hidden = n > 0;
+    const suyas = filas.filter(f => s.contains(f) && !ocultas.has(f.dataset.id)), total = suyas.filter(f => !cerrada(f)).length, [n, c] = contar(suyas);
+    s.querySelector('.n').textContent = !hay ? total : n || !c ? `${n} de ${total}` : cerradas(c);
+    s.querySelector('.vacio').hidden = n + c > 0;
   }
   // Al filtrar, los apartados que ya estaban abiertos siguen abiertos si algo coincide. Si no hay ninguno
   // y coinciden pocos, se abren el ranking general y los chats; si son muchos, basta la cuenta de cada barra.
@@ -243,8 +246,8 @@ function filtrar() {
     for (const { s, algo, suya } of lista) s.open = algo && (suya || (plano && s.id === 'ranking') || (Boolean(hay) && solo && !s.classList.contains('tipo')));
     for (const g of todos('#ranking .grp[data-filtra],#chats .grp[data-filtra]')) g.open = true;
   } else if (previo) { for (const [d, abierto] of previo) d.open = abierto; previo = null; }
-  const n = productos.filter(f => !f.hidden).length, m = valen.size - n;
-  $('cuenta').textContent = hay ? (n + m ? `${n} del ranking y ${m} de los chats sin interfaz propia.${todos('.sec[data-filtra]').some(s => s.open) ? '' : ' Abre el apartado que te interese.'}` : activos.has('fav') && !fav.size ? 'Aún no tienes favoritas: toca la estrella de cualquier ficha.' : 'Nada coincide con esos filtros.') : '';
+  const [n, c] = contar(productos), m = valen.size - n - c;
+  $('cuenta').textContent = hay ? (valen.size ? `${n} del ranking${c ? `, ${cerradas(c)}` : ''} y ${m} de los chats sin interfaz propia.${todos('.sec[data-filtra]').some(s => s.open) ? '' : ' Abre el apartado que te interese.'}` : activos.has('fav') && !fav.size ? 'Aún no tienes favoritas: toca la estrella de cualquier ficha.' : 'Nada coincide con esos filtros.') : '';
   if (hay) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Quitar filtros'; b.onclick = limpiar; $('cuenta').append(b); }
   $('misOcultas').hidden = !ocultas.size; $('nOcultas').textContent = ocultas.size;
   $('listaOcultas').replaceChildren(...productos.filter(f => ocultas.has(f.dataset.id)).map(f => {
@@ -277,7 +280,7 @@ $('cerrar').onclick = () => todos('details').forEach(d => poner(d, false));
 document.addEventListener('click', e => { const d = e.target.closest('summary')?.parentNode; if (previo?.has(d)) previo.set(d, !d.open); });
 // Al abrir un tipo se ven todos sus grupos; al abrir el ranking general, el primero.
 for (const s of todos('.sec.tipo,#ranking')) s.addEventListener('toggle', () => {
-  const suyos = todos('.grp[data-filtra]', s).filter(g => g.id !== 'grupoPlano');
+  const suyos = todos('.grp[data-filtra]:not([data-aparte])', s);
   if (s.open && !suyos.some(g => g.open)) (s.id === 'ranking' ? suyos.slice(0, 1) : suyos).forEach(g => poner(g, true));
 });
 // La fila del ranking general copia el detalle de su ficha la primera vez que se abre.
@@ -314,7 +317,7 @@ document.addEventListener('click', e => {
 });
 
 $('copiar').onclick = async () => {
-  const lista = productos.filter(f => !f.hidden).sort((a, b) => a.dataset.p - b.dataset.p), titulos = ['Puesto', 'Nombre', 'Nota', 'Apartado', 'Grupo', 'Enlace', ...new Set(productos.flatMap(f => todos('dt', f)).map(d => d.textContent).filter(t => t !== 'Puesto general'))];
+  const lista = productos.filter(f => !f.hidden).sort((a, b) => (a.dataset.p || 999) - (b.dataset.p || 999)), titulos = ['Puesto', 'Nombre', 'Nota', 'Apartado', 'Grupo', 'Enlace', ...new Set(productos.flatMap(f => todos('dt', f)).map(d => d.textContent).filter(t => t !== 'Puesto general'))];
   const texto = [titulos, ...lista.map(f => [f.dataset.p, f.dataset.n, f.dataset.s, f.closest('.sec').querySelector('h2').textContent, f.closest('.grp').querySelector('span').textContent, f.dataset.u, ...titulos.slice(6).map(t => todos('dt', f).find(d => d.textContent === t)?.nextElementSibling.textContent || '')])].map(l => l.join('\t')).join('\n');
   try { await navigator.clipboard.writeText(texto); decir(`${lista.length} filas copiadas. Pégalas en Excel.`); } catch { decir('El navegador no ha dejado copiar.'); }
 };

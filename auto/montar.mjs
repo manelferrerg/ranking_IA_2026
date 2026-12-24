@@ -26,13 +26,19 @@ const TIPOS = [
 
 /* ---------- Comprobaciones ---------- */
 const errores = [];
-productos.sort((a, b) => a.n - b.n).forEach((p, i) => {
+// Los productos cerrados («cerrado»: true) no llevan puesto ni nota, y van en un grupo aparte.
+const activos = productos.filter(p => !p.cerrado).sort((a, b) => a.n - b.n), cerrados = productos.filter(p => p.cerrado);
+activos.forEach((p, i) => {
   if (p.n !== i + 1) errores.push(`El puesto ${i + 1} falta o está repetido (${p.name}).`);
-  if (i && p.score > productos[i - 1].score) errores.push(`${p.name} tiene más nota que el puesto anterior.`);
+  if (!(p.score >= 0 && p.score <= 100)) errores.push(`${p.name} no tiene una nota de 0 a 100.`);
+  if (i && p.score > activos[i - 1].score) errores.push(`${p.name} tiene más nota que el puesto anterior.`);
+});
+for (const p of cerrados) if (p.n || p.score) errores.push(`${p.name} está cerrado: no debe llevar puesto ni nota.`);
+for (const p of productos) {
   if (p.url && !/^https:\/\//.test(p.url)) errores.push(`Enlace no válido en ${p.name}.`);
   if (!TIPOS.some(t => t.id === p.cat && t.subs.includes(p.sub))) errores.push(`${p.name} no tiene un tipo y un grupo válidos.`);
   for (const a of p.inc) if (!avisoPor.has(a)) errores.push(`${p.name} cita un aviso que no existe: ${a}.`);
-});
+}
 if (productoPor.size !== productos.length) errores.push('Hay productos con el mismo identificador.');
 for (const n of novedades) {
   if (!/^\d{4}-\d\d-\d\d$/.test(n.fecha)) errores.push(`Fecha no válida en la novedad «${n.titulo}».`);
@@ -76,8 +82,9 @@ const COLOR = { magenta: '#D0417E', coral: '#f87c56;--pt:#111;--pn:rgba(255,255,
 const seccion = (id, titulo, color, n, dentro, { filtra = false, tipo = false, intro = '' } = {}) => `
 <details class="sec${tipo ? ' tipo' : ''}" id="${id}"${filtra ? ' data-filtra' : ''} style="--pb:${COLOR[color]}"><summary><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[id]}</svg><h2>${titulo}</h2>${n === '' ? '<span></span>' : `<span class="n">${n}</span>`}${chev}</summary>
 <div class="dentro">${intro ? `<p class="intro">${intro}</p>` : ''}${filtra ? '<p class="intro vacio" hidden>Nada coincide aquí con los filtros.</p>' : ''}${dentro}</div></details>`;
-const grupo = (titulo, n, dentro, { id = '', filtra = false } = {}) =>
-  `<details class="grp"${id ? ` id="${id}"` : ''}${filtra ? ' data-filtra' : ''}><summary><span>${titulo}</span>${n === '' ? '' : `<small${filtra ? ' class="cuantos"' : ''}>${n}</small>`}${chev}</summary><div class="gin">${dentro}</div></details>`;
+// Un grupo «aparte» no se abre solo al abrir su barra.
+const grupo = (titulo, n, dentro, { id = '', filtra = false, aparte = false } = {}) =>
+  `<details class="grp"${id ? ` id="${id}"` : ''}${filtra ? ' data-filtra' : ''}${aparte ? ' data-aparte' : ''}><summary><span>${titulo}</span>${n === '' ? '' : `<small${filtra ? ' class="cuantos"' : ''}>${n}</small>`}${chev}</summary><div class="gin">${dentro}</div></details>`;
 
 /* ---------- Ranking ---------- */
 const espanol = p => p.espanol ?? Boolean(estado.espanol[p.id]);
@@ -92,7 +99,7 @@ const dato = (t, d) => d ? `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>` : '';
 
 const linea = (p, puesto) => {
   const [nombre, extra] = separar(p.name), caido = estado.enlaces[p.id]?.dias >= 3;
-  return `<summary><span class="pos">${puesto}</span><span class="quien"><b>${esc(nombre)}</b><small>${esc(extra ? `${mayus(extra)} · ` : '')}${esc(mayus(p.types.split(' · ').slice(0, 3).map(corto).join(', ')))}</small>${p.status ? pill(p.status, p.cerrado ? 'neg' : 'mid') : ''}${caido ? pill('Enlace caído', 'mid') : ''}</span><span class="nota"><i style="--n:${p.score}%"></i>${p.score}</span>${chev}</summary>`;
+  return `<summary><span class="pos">${p.cerrado ? '–' : puesto}</span><span class="quien"><b>${esc(nombre)}</b><small>${esc(extra ? `${mayus(extra)} · ` : '')}${esc(mayus(p.types.split(' · ').slice(0, 3).map(corto).join(', ')))}</small>${p.status ? pill(p.status, p.cerrado ? 'neg' : 'mid') : ''}${caido ? pill('Enlace caído', 'mid') : ''}</span>${p.cerrado ? '<span></span>' : `<span class="nota"><i style="--n:${p.score}%"></i>${p.score}</span>`}${chev}</summary>`;
 };
 const botonFav = p => `<button type="button" class="fav" data-fav="${p.id}" aria-pressed="false" aria-label="Favorita: ${esc(separar(p.name)[0])}">${estrella}</button>`;
 // En el ranking general solo va la línea; al abrirla, la página copia el detalle de la ficha de su tipo.
@@ -103,31 +110,33 @@ function fichaProducto(p, puesto) {
     id: p.id, p: p.n, s: p.score, n: separar(p.name)[0], m: p.maker, u: p.url, o: p.origin, x: buscable(`${p.name} ${p.maker} ${p.types} ${p.sub}`),
     t: p.types.split(' · ').map(t => t.replace(/ \(.*/, '')).join('|'), g: p.gratis ? 1 : '', r: p.sinRegistro ? 1 : '', a: p.abierto ? 1 : '', e: es ? 1 : '',
   };
-  const attrs = Object.entries(datos).filter(([, v]) => v !== '').map(([k, v]) => `data-${k}="${k === 'x' ? v : esc(v)}"`).join(' ');
+  const attrs = Object.entries(datos).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `data-${k}="${k === 'x' ? v : esc(v)}"`).join(' ');
   const suyos = p.inc.map(id => avisoPor.get(id)), alAviso = a => `<button type="button" class="ir" data-ir="a-${a.id}">${esc(a.titulo)} ›</button>`;
   const susAvisos = suyos.filter(a => a.grupo).map(a => `<div class="aviso">${citasDeAviso.get(a.id) > 3 ? alAviso(a) : `<b>${esc(a.titulo)}</b>${enlaces(a.html)}`}</div>`).join('')
     + (suyos.some(a => !a.grupo) ? `<p class="pie" style="margin:0">Sobre los datos: ${suyos.filter(a => !a.grupo).map(alAviso).join(' · ')}</p>` : '');
   return `<li class="fila${p.cerrado ? ' cerrada' : ''}" id="p-${p.id}" ${attrs}><details>${linea(p, puesto)}
-<div class="det">${marcas([p.gratis && pill('Gratis', 'ok'), p.sinRegistro && pill('Sin registro', 'ok'), p.abierto && pill('Código abierto', 'ok'), es && pill('En español', 'ok')])}<dl>${dato('Quién lo hace', p.maker)}${dato('Tipo', mayus(p.types))}${dato('Precio', p.pay)}${dato('Dónde funciona', p.access)}${dato('Sin registro', p.sinRegistro)}${dato('Código abierto', p.abierto)}${dato('Puesto general', `${p.n} de ${productos.length}`)}${dato('Puesto en a16z', p.a16z === '—' ? 'No aparece' : puestoA16z(p.a16z))}${dato('De dónde sale', procedencia(p))}${dato('Puesto en el artículo', p.art)}</dl>${susAvisos}
+<div class="det">${marcas([p.gratis && pill('Gratis', 'ok'), p.sinRegistro && pill('Sin registro', 'ok'), p.abierto && pill('Código abierto', 'ok'), es && pill('En español', 'ok')])}<dl>${dato('Quién lo hace', p.maker)}${dato('Tipo', mayus(p.types))}${dato('Precio', p.pay)}${dato('Dónde funciona', p.access)}${dato('Sin registro', p.sinRegistro)}${dato('Código abierto', p.abierto)}${dato('Puesto general', p.n && `${p.n} de ${activos.length}`)}${dato('Puesto en a16z', p.a16z === '—' ? 'No aparece' : puestoA16z(p.a16z))}${dato('De dónde sale', procedencia(p))}${dato('Puesto en el artículo', p.art)}</dl>${susAvisos}
 <div class="acts">${p.url ? fuera(p.url, p.cerrado ? 'Ver su web' : `Abrir ${adonde || p.label}`, 'btn pri') : ''}<button type="button" class="btn" data-oculta="${p.id}">No me interesa</button></div></div></details>${botonFav(p)}</li>`;
 }
 const seccionesPorTipo = TIPOS.map((t, i) => {
-  const suyos = productos.filter(p => p.cat === t.id);
+  const suyos = activos.filter(p => p.cat === t.id), cerradas = cerrados.filter(p => p.cat === t.id);
+  const lista = l => `<ul class="lista">${l.map((p, k) => fichaProducto(p, k + 1)).join('')}</ul>`;
   const mejor = clas.arena[t.arena];
-  const otros = productos.filter(p => p.cat !== t.id && !p.cerrado && t.y[1].test(p.types));
+  const otros = activos.filter(p => p.cat !== t.id && t.y[1].test(p.types));
   return seccion(t.id, t.titulo, ['magenta', 'coral', 'verde'][i % 3], suyos.length, t.subs.map(sub => {
     const del = suyos.filter(p => p.sub === sub);
-    return grupo(sub, del.length, `<ul class="lista">${del.map((p, k) => fichaProducto(p, k + 1)).join('')}</ul>`, { filtra: true });
-  }).join('') + (otros.length ? `<p class="otros"><b>${t.y[0]}:</b> ${otros.map(p => `<button type="button" class="ir" data-ir="p-${p.id}">${esc(separar(p.name)[0])}</button>`).join(', ')}.</p>` : ''), { filtra: true, tipo: true, intro: mejor ? `Mejor modelo para ${esc(mejor.titulo.toLowerCase())} según Arena: <button type="button" class="ir" data-ir="arena-${t.arena}">${esc(mejor.filas[0].modelo)} ›</button>` : '' });
+    return del.length ? grupo(sub, del.length, lista(del), { filtra: true }) : '';
+  }).join('') + (cerradas.length ? grupo('Cerradas', cerradas.length, lista(cerradas), { filtra: true, aparte: true }) : '') + (otros.length ? `<p class="otros"><b>${t.y[0]}:</b> ${otros.map(p => `<button type="button" class="ir" data-ir="p-${p.id}">${esc(separar(p.name)[0])}</button>`).join(', ')}.</p>` : ''), { filtra: true, tipo: true, intro: mejor ? `Mejor modelo para ${esc(mejor.titulo.toLowerCase())} según Arena: <button type="button" class="ir" data-ir="arena-${t.arena}">${esc(mejor.filas[0].modelo)} ›</button>` : '' });
 }).join('');
 
 const TRAMOS = [[80, 100], [70, 79], [60, 69], [50, 59], [40, 49], [0, 39]];
 const tramos = TRAMOS.map(([de, a]) => {
-  const suyos = productos.filter(p => p.score >= de && p.score <= a); if (!suyos.length) return '';
+  const suyos = activos.filter(p => p.score >= de && p.score <= a); if (!suyos.length) return '';
   const notas = [...new Set(suyos.map(p => p.score))];
   const rango = notas.length > 1 ? `nota ${notas.at(-1)} a ${notas[0]}` : `nota ${notas[0]}`;
   return grupo(`Puestos ${suyos[0].n} a ${suyos.at(-1).n} <small>· ${rango}</small>`, suyos.length, `<ul class="lista">${suyos.map(filaGeneral).join('')}</ul>`, { filtra: true });
-}).join('') + grupo('Todos en este orden', '', '<ul class="lista" id="plana"></ul>', { id: 'grupoPlano', filtra: true })
+}).join('') + (cerrados.length ? grupo('Cerradas, sin puesto', cerrados.length, `<ul class="lista">${cerrados.map(filaGeneral).join('')}</ul>`, { filtra: true, aparte: true }) : '')
+  + grupo('Todos en este orden', '', '<ul class="lista" id="plana"></ul>', { id: 'grupoPlano', filtra: true, aparte: true })
   + '<details class="grp" id="misOcultas" hidden><summary><span>Las que has ocultado</span><small id="nOcultas"></small>' + chev + '</summary><div class="gin"><ul class="tabla" id="listaOcultas"></ul></div></details>';
 
 /* ---------- Chats sin interfaz propia ---------- */
@@ -190,7 +199,7 @@ const tira = (id, antes, texto) => `<button type="button" data-ir="${id}"><span>
 const tiras = `<div class="tiras">${tira('novedades', 'Novedad destacada:', destacada.titulo)}${lider ? tira('clasificaciones', 'Mejor modelo según Arena:', lider.filas[0].modelo) : ''}</div>`;
 
 const secciones = [
-  seccion('ranking', 'Ranking general', 'tinta', productos.length, tramos, { filtra: true, intro: 'La nota va de 0 a 100 y mide relevancia: utilidad, uso, interés profesional, calidad y estabilidad. <button type="button" class="ir" data-ir="nota">Cómo se pone ›</button>' }),
+  seccion('ranking', 'Ranking general', 'tinta', activos.length, tramos, { filtra: true, intro: 'La nota va de 0 a 100 y mide relevancia: utilidad, uso, interés profesional, calidad y estabilidad. <button type="button" class="ir" data-ir="nota">Cómo se pone ›</button>' }),
   '<p class="bloque">Por tipo de IA</p>',
   seccionesPorTipo,
   seccion('chats', 'Chats sin interfaz propia', 'verde', chats.length, seccionChats, { filtra: true, intro: 'Modelos abiertos que no tienen una app conocida, pero con los que se puede chatear. Van aparte porque no hay datos de uso para compararlos con los demás. <b>HuggingChat ya no es gratis en la práctica:</b> pide cuenta y saldo desde octubre de 2026.' }),
@@ -208,7 +217,7 @@ const icono = readFileSync(`${RAIZ}/icono.svg`, 'utf8').trim().replace('<svg ', 
 
 const piezas = {
   ICONO: icono,
-  SUBTITULO: `${productos.length} IA para chatear, crear imágenes y vídeos, programar, escribir y más`,
+  SUBTITULO: `${activos.length} IA para chatear, crear imágenes y vídeos, programar, escribir y más`,
   ESTADO: `Último cambio publicado el ${fechaLarga(estado.publicado)}.`,
   TIPOS: opciones('Todos los tipos', [...tiposUnicos.map(t => [t, mayus(t)]), ['Otro', 'Otro']]),
   ORIGENES: opciones('Todos los orígenes', [...new Set(productos.map(p => p.origin))].map(o => [o, o])),
@@ -219,4 +228,4 @@ const pagina = Object.entries(piezas).reduce((t, [k, v]) => {
   return t.replace(`<!--${k}-->`, () => v);
 }, readFileSync(`${RAIZ}/plantilla.html`, 'utf8'));
 writeFileSync(`${RAIZ}/index.html`, pagina);
-console.log(`index.html: ${productos.length} productos, ${chats.length} chats, ${novedades.length} novedades, ${Math.round(pagina.length / 1024)} KB.`);
+console.log(`index.html: ${activos.length} productos y ${cerrados.length} cerrados, ${chats.length} chats, ${novedades.length} novedades, ${Math.round(pagina.length / 1024)} KB.`);

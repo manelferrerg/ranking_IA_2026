@@ -138,8 +138,10 @@ async function revisarIdiomas() {
   for (const pais of new Set(apps.map(a => a.pais))) {
     const suyas = apps.filter(a => a.pais === pais);
     const r = await pedirJSON(`https://itunes.apple.com/lookup?id=${suyas.map(a => a.app).join(',')}&country=${pais}`);
-    for (const ficha of r.results) if (ficha.languageCodesISO2A?.includes('ES'))
-      estado.espanol[suyas.find(a => a.app === String(ficha.trackId)).id] = 'App Store';
+    for (const ficha of r.results) {
+      const suya = suyas.find(a => a.app === String(ficha.trackId));
+      if (suya && ficha.languageCodesISO2A?.includes('ES')) estado.espanol[suya.id] = 'App Store';
+    }
   }
   resumen.push(`Idiomas: ${Object.keys(estado.espanol).length} productos ofrecen español.`);
 }

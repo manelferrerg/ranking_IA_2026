@@ -1,5 +1,5 @@
 {
- "metodo": "La nota va de 0 a 100, de 5 en 5, y suma cinco cosas: utilidad y versatilidad (30 %), adopción y alcance (20 %), relevancia profesional (20 %), calidad actual (15 %) y madurez, estabilidad y acceso (15 %). Los empates se resuelven por utilidad, uso profesional, estabilidad y calidad, en ese orden. Es una valoración, no una medida: una diferencia de 5 puntos no significa mucho. Cuando un producto no tiene datos de a16z, su adopción es una estimación.",
+ "metodo": "La nota va de 0 a 100, de 5 en 5, y suma cinco cosas: utilidad y versatilidad (30 %), adopción y alcance (20 %), relevancia profesional (20 %), calidad actual (15 %) y madurez, estabilidad y acceso (15 %). Los empates se resuelven por utilidad, uso profesional, estabilidad y calidad, en ese orden. Es una valoración, no una medida: una diferencia de 5 puntos no significa mucho. Cuando un producto no tiene datos de a16z, su adopción es una estimación. Los productos cerrados quedan aparte, sin nota ni puesto.",
  "sinFila": [
   [
    "DALL·E 3",

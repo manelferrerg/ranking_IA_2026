@@ -15,6 +15,8 @@ La página se monta sola a partir de los datos. `index.html` no se edita a mano.
 | Textos de «Cómo se hizo» | `datos/como-se-hizo.json` |
 | Diseño | `plantilla.html` |
 
+Si un producto cierra, ponle `"cerrado": true` y quítale el puesto (`n`) y la nota (`score`): sale en un grupo aparte. Los demás puestos tienen que seguir sin huecos.
+
 Después, `node auto/montar.mjs` rehace la página. Si no lo ejecutas, lo hace GitHub a la mañana siguiente.
 
 ## Revisión diaria
