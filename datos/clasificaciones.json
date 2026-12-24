@@ -1,0 +1,438 @@
+{
+ "arena": {
+  "texto": {
+   "titulo": "Conversar",
+   "fecha": "2026-12-23",
+   "filas": [
+    {
+     "puesto": 1,
+     "modelo": "GPT-6.3 Astra (Max)",
+     "empresa": "openai",
+     "puntos": 1552,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 2,
+     "modelo": "Gemini 4 Carbon (High)",
+     "empresa": "google",
+     "puntos": 1528,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 3,
+     "modelo": "Gemini 4 Argon (High)",
+     "empresa": "google",
+     "puntos": 1523,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 4,
+     "modelo": "Gemini 4 Neon (xHigh)",
+     "empresa": "google",
+     "puntos": 1517,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 5,
+     "modelo": "Muse Wonder (Max)",
+     "empresa": "meta",
+     "puntos": 1513,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 6,
+     "modelo": "Claude Fable 5.2 (Max)",
+     "empresa": "anthropic",
+     "puntos": 1505,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 7,
+     "modelo": "Claude Fable 5 (High)",
+     "empresa": "anthropic",
+     "puntos": 1504,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 8,
+     "modelo": "Claude Opus 4.6 (High)",
+     "empresa": "anthropic",
+     "puntos": 1503,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 9,
+     "modelo": "Claude Opus 5.5 (High)",
+     "empresa": "anthropic",
+     "puntos": 1503,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 10,
+     "modelo": "Claude Opus 4.7 (High)",
+     "empresa": "anthropic",
+     "puntos": 1501,
+     "licencia": "Proprietary"
+    }
+   ]
+  },
+  "web": {
+   "titulo": "Programar webs",
+   "fecha": "2026-12-23",
+   "filas": [
+    {
+     "puesto": 1,
+     "modelo": "GPT-6.3 Astra (Max)",
+     "empresa": "openai",
+     "puntos": 1938,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 2,
+     "modelo": "Claude Opus 5.6 (High)",
+     "empresa": "anthropic",
+     "puntos": 1853,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 3,
+     "modelo": "Claude Opus 5.5 (Max)",
+     "empresa": "anthropic",
+     "puntos": 1820,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 4,
+     "modelo": "Claude Fable 5.2 (xHigh)",
+     "empresa": "anthropic",
+     "puntos": 1815,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 5,
+     "modelo": "Kimi K3.2 Flash (Max)",
+     "empresa": "moonshot",
+     "puntos": 1780,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 6,
+     "modelo": "GPT-6.2 Astra (Max)",
+     "empresa": "openai",
+     "puntos": 1779,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 7,
+     "modelo": "Claude Sonnet 5.5 (xHigh)",
+     "empresa": "anthropic",
+     "puntos": 1771,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 8,
+     "modelo": "GPT-6 Astra (Max)",
+     "empresa": "openai",
+     "puntos": 1766,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 9,
+     "modelo": "Gemini 4 Neon (xHigh)",
+     "empresa": "google",
+     "puntos": 1762,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 10,
+     "modelo": "Gemini 4 Carbon (High)",
+     "empresa": "google",
+     "puntos": 1758,
+     "licencia": "Proprietary"
+    }
+   ]
+  },
+  "busqueda": {
+   "titulo": "Buscar en internet",
+   "fecha": "2026-11-19",
+   "filas": [
+    {
+     "puesto": 1,
+     "modelo": "Amazon-Web-Search-Agent",
+     "empresa": "amazon",
+     "puntos": 1266,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 2,
+     "modelo": "Qwen3.8-Max",
+     "empresa": "alibaba",
+     "puntos": 1261,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 3,
+     "modelo": "GPT-5.6 Sol (xHigh)",
+     "empresa": "openai",
+     "puntos": 1256,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 4,
+     "modelo": "Claude Opus 4.6 (Search)",
+     "empresa": "anthropic",
+     "puntos": 1252,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 5,
+     "modelo": "GPT-5.5 (Search)",
+     "empresa": "openai",
+     "puntos": 1246,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 6,
+     "modelo": "Claude Opus 5 (High)",
+     "empresa": "anthropic",
+     "puntos": 1238,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 7,
+     "modelo": "Claude Fable 5.1 (High)",
+     "empresa": "anthropic",
+     "puntos": 1237,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 8,
+     "modelo": "GPT-6 Astra (Max)",
+     "empresa": "openai",
+     "puntos": 1231,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 9,
+     "modelo": "Claude Opus 4.7",
+     "empresa": "anthropic",
+     "puntos": 1230,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 10,
+     "modelo": "GPT-6.1 Sol (Max)",
+     "empresa": "openai",
+     "puntos": 1230,
+     "licencia": "Proprietary"
+    }
+   ]
+  },
+  "imagen": {
+   "titulo": "Crear imágenes",
+   "fecha": "2026-12-16",
+   "filas": [
+    {
+     "puesto": 1,
+     "modelo": "GPT-Image-2.5 Sunburst",
+     "empresa": "openai",
+     "puntos": 1428,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 2,
+     "modelo": "GPT-Image-2.6 Sunburst (Medium)",
+     "empresa": "openai",
+     "puntos": 1415,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 3,
+     "modelo": "GPT-Image-2.5 Flare",
+     "empresa": "openai",
+     "puntos": 1399,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 4,
+     "modelo": "GPT-Image-2 (Medium)",
+     "empresa": "openai",
+     "puntos": 1380,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 5,
+     "modelo": "MAI-Image-2.7",
+     "empresa": "microsoft-ai",
+     "puntos": 1378,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 6,
+     "modelo": "GPT-Image-2.6 Flare (Medium)",
+     "empresa": "openai",
+     "puntos": 1376,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 7,
+     "modelo": "Muse Image 2",
+     "empresa": "meta",
+     "puntos": 1368,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 8,
+     "modelo": "Gemini Nano Banana 3",
+     "empresa": "google",
+     "puntos": 1341,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 9,
+     "modelo": "MAI-Image-2.6",
+     "empresa": "microsoft-ai",
+     "puntos": 1329,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 10,
+     "modelo": "Grok Imagine Image 2.0",
+     "empresa": "xai",
+     "puntos": 1318,
+     "licencia": "Proprietary"
+    }
+   ]
+  },
+  "video": {
+   "titulo": "Crear vídeos",
+   "fecha": "2026-12-22",
+   "filas": [
+    {
+     "puesto": 1,
+     "modelo": "Muse Video 2",
+     "empresa": "meta",
+     "puntos": 1612,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 2,
+     "modelo": "Dreamina Seedance 2.6 (720p)",
+     "empresa": "bytedance",
+     "puntos": 1583,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 3,
+     "modelo": "Gemini Omni 1.2 Flash",
+     "empresa": "google",
+     "puntos": 1539,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 4,
+     "modelo": "Gemini Omni 1.1 Flash",
+     "empresa": "google",
+     "puntos": 1513,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 5,
+     "modelo": "Gemini Omni Flash",
+     "empresa": "google",
+     "puntos": 1511,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 6,
+     "modelo": "kling-4.0-20261103",
+     "empresa": "kling",
+     "puntos": 1507,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 7,
+     "modelo": "Grok Imagine Video 1.5",
+     "empresa": "xai",
+     "puntos": 1487,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 8,
+     "modelo": "Dreamina Seedance 2.5 (720p)",
+     "empresa": "bytedance",
+     "puntos": 1487,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 9,
+     "modelo": "Dreamina Seedance 2.0 (720p)",
+     "empresa": "bytedance",
+     "puntos": 1479,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 10,
+     "modelo": "Wan 3.0",
+     "empresa": "alibaba",
+     "puntos": 1476,
+     "licencia": "Proprietary"
+    }
+   ]
+  }
+ },
+ "trafico": {
+  "fecha": "2026-11",
+  "fuente": "https://officechai.com/ai/claude-takes-share-from-both-chatgpt-and-gemini-in-generative-ai-traffic-in-november-2026-similarweb-data/",
+  "filas": [
+   [
+    "ChatGPT",
+    "chatgpt",
+    66,
+    55.6
+   ],
+   [
+    "Gemini",
+    "gemini",
+    20.5,
+    23.6
+   ],
+   [
+    "Claude",
+    "claude",
+    2,
+    13.2
+   ],
+   [
+    "DeepSeek",
+    "deepseek",
+    3.9,
+    3.3
+   ],
+   [
+    "Grok",
+    "grok",
+    3.2,
+    1.8
+   ],
+   [
+    "Meta AI",
+    "meta-ai",
+    0.3,
+    1.1
+   ],
+   [
+    "Perplexity",
+    "perplexity",
+    2.1,
+    0.8
+   ],
+   [
+    "Copilot",
+    "microsoft-copilot",
+    1.2,
+    0.1
+   ]
+  ]
+ }
+}

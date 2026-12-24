@@ -1,0 +1,24 @@
+name: Revisar el ranking cada mañana
+on:
+  schedule:
+    - cron: "45 6 * * *"    # 7:45 en Madrid en invierno, 8:45 en verano
+  workflow_dispatch:        # botón «Run workflow» para hacerlo a mano
+  pull_request:             # en una propuesta de cambios solo prueba: no publica nada
+permissions:
+  contents: write
+concurrency: actualizar
+jobs:
+  ranking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Revisar y publicar
+        if: github.event_name != 'pull_request'
+        run: bash auto/actualizar.sh
+      - name: Probar sin publicar
+        if: github.event_name == 'pull_request'
+        run: bash auto/actualizar.sh --prueba
