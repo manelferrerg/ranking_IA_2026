@@ -22,11 +22,3 @@ jobs:
       - name: Probar sin publicar
         if: github.event_name == 'pull_request'
         run: bash auto/actualizar.sh --prueba
-      - name: Guardar el resultado de la prueba
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: prueba
-          path: |
-            datos
-            index.html

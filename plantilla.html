@@ -268,7 +268,7 @@ function ir(id) {
   if (x.hidden) { ocultas.delete(x.dataset.id); guardar(); limpiar(); }
   for (let p = x; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
   const d = x.querySelector(':scope > details'); if (d) d.open = true;
-  x.scrollIntoView({ block: x.classList.contains('sec') ? 'start' : 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  x.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   if (!x.classList.contains('sec')) { x.classList.add('flash'); setTimeout(() => x.classList.remove('flash'), 1800); }
 }
 const desdeEnlace = () => { const h = decodeURIComponent(location.hash.slice(1)); if (h) ir(h); };

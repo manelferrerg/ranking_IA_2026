@@ -3,13 +3,14 @@
 # página y la publica si algo ha cambiado. Con --prueba hace lo mismo sin publicar.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-node auto/revisar.mjs
+# Google manda cabeceras muy largas: sin ese margen, Gemini parecería no contestar.
+node --max-http-header-size=65536 auto/revisar.mjs
 node auto/montar.mjs
 # La fecha del «último cambio» solo se mueve si la página es distinta de la publicada.
 git diff --quiet -- index.html || node auto/montar.mjs --hoy
 if [ "${1:-}" = "--prueba" ]; then
-  git --no-pager diff --stat
-  echo "Prueba terminada. No se publica nada."
+  echo "Prueba terminada. No se publica nada. Esto es lo que cambiaría en los datos:"
+  git --no-pager diff datos
   exit 0
 fi
 git add datos index.html

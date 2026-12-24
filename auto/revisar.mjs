@@ -34,7 +34,7 @@ const anunciar = (tipo, titulo, texto, enlace = null, producto = null) => {
 async function pedirJSON(url) {
   for (let intento = 1; ; intento++) {
     try {
-      const r = await fetch(url, { headers: NAVEGADOR, signal: AbortSignal.timeout(60000) });
+      const r = await fetch(url, { headers: NAVEGADOR, signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.json();
     } catch (e) {
@@ -86,7 +86,7 @@ async function revisarEnlaces() {
     ...chats.filter(c => c.web).map(c => ({ clave: `chat:${c.id}`, nombre: c.nombre, url: c.web.url })),
   ];
   const vistos = {};
-  await enTandas(fichas, 10, async f => {
+  await enTandas(fichas, 20, async f => {
     let r = await probarEnlace(f.url);
     if (r.como === 'mal') {
       await new Promise(ok => setTimeout(ok, 8000));
@@ -205,16 +205,14 @@ const ARENAS = [
 async function revisarArena() {
   for (const [clave, config, titulo] of ARENAS) {
     try {
-      const consulta = new URLSearchParams({
-        dataset: 'lmarena-ai/leaderboard-dataset', config, split: 'latest',
-        where: `"category"='overall'`, orderby: '"rank"', offset: '0', length: '10',
-      });
-      const r = await pedirJSON(`https://datasets-server.huggingface.co/filter?${consulta}`);
-      const filas = r.rows.map(({ row }) => ({
+      const consulta = new URLSearchParams({ dataset: 'lmarena-ai/leaderboard-dataset', config, split: 'latest', offset: '0', length: '100' });
+      const generales = (await pedirJSON(`https://datasets-server.huggingface.co/rows?${consulta}`)).rows
+        .map(({ row }) => row).filter(row => row.category === 'overall').sort((a, b) => a.rank - b.rank).slice(0, 10);
+      const filas = generales.map(row => ({
         puesto: row.rank, modelo: row.model_name, empresa: row.organization, puntos: Math.round(row.rating), licencia: row.license,
       }));
-      if (filas.length < 10 || !filas[0].modelo || !filas[0].puntos) throw new Error('tabla incompleta');
-      const fecha = String(r.rows[0].row.leaderboard_publish_date).slice(0, 10);
+      if (filas.length < 10 || filas[0].puesto !== 1 || !filas[0].modelo || !filas[0].puntos) throw new Error('tabla incompleta');
+      const fecha = String(generales[0].leaderboard_publish_date).slice(0, 10);
       const antes = clasificaciones.arena[clave];
       if (antes?.filas[0] && antes.filas[0].modelo !== filas[0].modelo && fecha >= antes.fecha)
         anunciar('cambia', `Arena: ${filas[0].modelo} es el nuevo número 1 en «${titulo.toLowerCase()}»`, `Hasta ahora lo era ${antes.filas[0].modelo}.`, 'https://arena.ai/leaderboard');
@@ -228,13 +226,14 @@ async function revisarArena() {
 
 for (const parte of [revisarEnlaces, revisarIdiomas, revisarChats, revisarArena]) {
   // Cada parte trabaja sobre una copia: si falla a medias, no deja datos sueltos.
-  const copia = structuredClone({ estado, novedades });
+  const copia = structuredClone({ estado, novedades }), inicio = Date.now();
   try { await parte(); } catch (e) {
     resumen.push(`${parte.name}: no se ha podido completar (${e.message}). Se quedan los datos anteriores.`);
     for (const k of Object.keys(estado)) delete estado[k];
     Object.assign(estado, copia.estado);
     novedades.splice(0, novedades.length, ...copia.novedades);
   }
+  console.log(resumen.splice(0).join('\n') + `\n(${Math.round((Date.now() - inicio) / 1000)} s)\n`);
 }
 estado.revisado = true;
 
@@ -245,4 +244,4 @@ const guardadas = novedades.filter(n => !n.auto || ++automaticas <= 60).sort((a,
 guardar('estado', estado);
 guardar('novedades', guardadas);
 guardar('clasificaciones', clasificaciones);
-console.log(resumen.join('\n'));
+process.exit(0); // sin esto, una web que deje la conexión abierta mantendría el programa en marcha

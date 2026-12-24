@@ -1,5 +1,5 @@
 [
-{"id": "alia", "nombre": "ALIA 40B", "quien": "Barcelona Supercomputing Center", "que": "El modelo público español, en castellano, catalán, euskera, gallego e inglés. Se puede descargar, pero nadie lo ofrece todavía en un chat público.", "hf": "BSC-LT/ALIA-40b-instruct-2606"},
-{"id": "hydra", "nombre": "Hydra 1 Flash", "quien": "Perplexity", "que": "Modelo de investigación publicado el 16/12/2026 con licencia MIT.", "hf": "perplexity-ai/hydra-1-flash"},
-{"id": "k2-think", "nombre": "K2 Think V2", "quien": "IFM (Emiratos Árabes Unidos)", "que": "Modelo de razonamiento con licencia Apache 2.0.", "hf": "IFM/K2-Think-V2"}
+{"id":"alia","nombre":"ALIA 40B","quien":"Barcelona Supercomputing Center","que":"El modelo público español, en castellano, catalán, euskera, gallego e inglés. Se puede descargar, pero nadie lo ofrece todavía en un chat público.","hf":"BSC-LT/ALIA-40b-instruct-2606"},
+{"id":"hydra","nombre":"Hydra 1 Flash","quien":"Perplexity","que":"Modelo de investigación publicado el 16/12/2026 con licencia MIT.","hf":"perplexity-ai/hydra-1-flash"},
+{"id":"k2-think","nombre":"K2 Think V2","quien":"IFM (Emiratos Árabes Unidos)","que":"Modelo de razonamiento con licencia Apache 2.0.","hf":"IFM/K2-Think-V2"}
 ]
