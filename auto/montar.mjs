@@ -12,12 +12,13 @@ const avisoPor = new Map(avisos.map(a => [a.id, a])), productoPor = new Map(prod
 /* ---------- Tipos de IA ---------- */
 // Cada producto tiene en productos.json su tipo («cat») y su grupo dentro del tipo («sub»).
 // «y»: los que son de otro tipo pero también sirven para esto, según el campo «types».
+// «arena»: qué clasificación de Arena le corresponde, si hay alguna.
 const TIPOS = [
-  { id: 'chat', titulo: 'Chat y búsqueda', subs: ['Asistentes', 'Buscadores con IA', 'Probar y comparar modelos', 'Navegadores y apps con IA dentro', 'Personajes y compañía'], y: ['También tienen chat o buscador', /chat|búsqueda/] },
-  { id: 'imagen', titulo: 'Imágenes y diseño', subs: ['Crear imágenes', 'Retocar fotos', 'Diseño y anuncios', 'Modelos 3D'], y: ['También crean imágenes', /generación de imágenes/] },
-  { id: 'video', titulo: 'Vídeo', subs: ['Crear vídeos', 'Presentadores virtuales', 'Editar vídeos'], y: ['También hacen vídeos', /vídeo/] },
+  { id: 'chat', titulo: 'Chat y búsqueda', subs: ['Asistentes', 'Buscadores con IA', 'Probar y comparar modelos', 'Navegadores y apps con IA dentro', 'Personajes y compañía'], y: ['También tienen chat o buscador', /chat|búsqueda/], arena: 'texto' },
+  { id: 'imagen', titulo: 'Imágenes y diseño', subs: ['Crear imágenes', 'Retocar fotos', 'Diseño y anuncios', 'Modelos 3D'], y: ['También crean imágenes', /generación de imágenes/], arena: 'imagen' },
+  { id: 'video', titulo: 'Vídeo', subs: ['Crear vídeos', 'Presentadores virtuales', 'Editar vídeos'], y: ['También hacen vídeos', /vídeo/], arena: 'video' },
   { id: 'audio', titulo: 'Voz, música y audio', subs: ['Voz y doblaje', 'Música', 'Transcribir reuniones y audios'], y: ['También trabajan con voz o sonido', /voz|música|transcripción/] },
-  { id: 'codigo', titulo: 'Programación', subs: ['Programar con IA', 'Crear apps y webs sin programar', 'Modelos y herramientas para desarrolladores'], y: ['También sirven para programar', /programación/] },
+  { id: 'codigo', titulo: 'Programación', subs: ['Programar con IA', 'Crear apps y webs sin programar', 'Modelos y herramientas para desarrolladores'], y: ['También sirven para programar', /programación/], arena: 'web' },
   { id: 'texto', titulo: 'Escritura y presentaciones', subs: ['Escribir y corregir', 'Presentaciones'], y: ['También escriben o hacen presentaciones', /escritura|presentaciones/] },
   { id: 'trabajo', titulo: 'Trabajo y automatización', subs: ['Notas y documentos', 'Agentes y automatización'], y: ['También ayudan en el trabajo', /productividad|automatización/] },
   { id: 'estudio', titulo: 'Estudio y traducción', subs: ['Deberes', 'Investigación', 'Traducir'], y: ['También sirven para estudiar', /educación/] },
@@ -112,11 +113,12 @@ function fichaProducto(p, puesto) {
 }
 const seccionesPorTipo = TIPOS.map((t, i) => {
   const suyos = productos.filter(p => p.cat === t.id);
+  const mejor = clas.arena[t.arena];
   const otros = productos.filter(p => p.cat !== t.id && !p.cerrado && t.y[1].test(p.types));
   return seccion(t.id, t.titulo, ['magenta', 'coral', 'verde'][i % 3], suyos.length, t.subs.map(sub => {
     const del = suyos.filter(p => p.sub === sub);
     return grupo(sub, del.length, `<ul class="lista">${del.map((p, k) => fichaProducto(p, k + 1)).join('')}</ul>`, { filtra: true });
-  }).join('') + (otros.length ? `<p class="otros"><b>${t.y[0]}:</b> ${otros.map(p => `<button type="button" class="ir" data-ir="p-${p.id}">${esc(separar(p.name)[0])}</button>`).join(', ')}.</p>` : ''), { filtra: true, tipo: true });
+  }).join('') + (otros.length ? `<p class="otros"><b>${t.y[0]}:</b> ${otros.map(p => `<button type="button" class="ir" data-ir="p-${p.id}">${esc(separar(p.name)[0])}</button>`).join(', ')}.</p>` : ''), { filtra: true, tipo: true, intro: mejor ? `Mejor modelo para ${esc(mejor.titulo.toLowerCase())} según Arena: <button type="button" class="ir" data-ir="arena-${t.arena}">${esc(mejor.filas[0].modelo)} ›</button>` : '' });
 }).join('');
 
 const TRAMOS = [[80, 100], [70, 79], [60, 69], [50, 59], [40, 49], [0, 39]];
@@ -154,7 +156,7 @@ const seccionChats = grupo('Webs para probar modelos', deWeb.length, `<ul class=
 const EMPRESAS = { google: 'gemini', anthropic: 'claude', openai: 'chatgpt', meta: 'meta-ai', moonshot: 'kimi', moonshotai: 'kimi', zai: 'z-ai', 'z.ai': 'z-ai', zhipu: 'z-ai', alibaba: 'qwen', qwen: 'qwen', xai: 'grok', spacexai: 'grok', spacexsi: 'grok', deepseek: 'deepseek', minimax: 'minimax', microsoft: 'microsoft-copilot', 'microsoft-ai': 'microsoft-copilot', perplexity: 'perplexity', bytedance: 'doubao', runway: 'runway', kling: 'kling-ai', klingai: 'kling-ai', kuaishou: 'kling-ai', ideogram: 'ideogram', adobe: 'adobe-firefly', leonardo: 'leonardo-ai', recraft: null };
 const NOMBRES = { openai: 'OpenAI', xai: 'xAI', zai: 'Z.ai', bfl: 'Black Forest Labs', 'black-forest-labs': 'Black Forest Labs', bytedance: 'ByteDance', deepseek: 'DeepSeek', minimax: 'MiniMax', klingai: 'Kling AI', spacexsi: 'SpaceXSI', spacexai: 'SpaceXAI', 'microsoft-ai': 'Microsoft' };
 const irA = id => id && productoPor.has(id) ? `<button type="button" class="ir" data-ir="p-${id}">Ver ${esc(separar(productoPor.get(id).name)[0])} ›</button>` : '';
-const arenas = Object.values(clas.arena).map(a => grupo(esc(a.titulo), `${esc(a.filas[0].modelo)}`, `<ul class="tabla">${a.filas.map(f => `<li><span class="pos">${f.puesto}</span><span><b>${esc(f.modelo)}</b><small>${esc(NOMBRES[f.empresa] || mayus(f.empresa))}</small> ${irA(EMPRESAS[f.empresa?.toLowerCase()])}</span><span class="v">${f.puntos}</span></li>`).join('')}</ul><p class="pie">Puntos según los votos de los usuarios, que eligen entre dos respuestas sin saber de qué modelo son. Tabla del ${fechaLarga(a.fecha)}. Fuente: ${fuera('https://arena.ai/leaderboard', 'Arena')}, ${fuera('https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset', 'datos')} con licencia CC BY 4.0.</p>`)).join('');
+const arenas = Object.entries(clas.arena).map(([clave, a]) => grupo(esc(a.titulo), `${esc(a.filas[0].modelo)}`, `<ul class="tabla">${a.filas.map(f => `<li><span class="pos">${f.puesto}</span><span><b>${esc(f.modelo)}</b><small>${esc(NOMBRES[f.empresa] || mayus(f.empresa))}</small> ${irA(EMPRESAS[f.empresa?.toLowerCase()])}</span><span class="v">${f.puntos}</span></li>`).join('')}</ul><p class="pie">Puntos según los votos de los usuarios, que eligen entre dos respuestas sin saber de qué modelo son. Tabla del ${fechaLarga(a.fecha)}. Fuente: ${fuera('https://arena.ai/leaderboard', 'Arena')}, ${fuera('https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset', 'datos')} con licencia CC BY 4.0.</p>`, { id: `arena-${clave}` })).join('');
 const tr = clas.trafico, trafico = grupo('Visitas a las webs de chat', `${esc(tr.filas[0][0])}, ${numero(tr.filas[0][3])} %`, `<ul class="tabla">${tr.filas.map(([n, id, antes, ahora], i) => `<li><span class="pos">${i + 1}</span><span><b>${esc(n)}</b><small>Hace un año, ${numero(antes)} %</small></span><span class="v">${numero(ahora)} %</span><span class="barra"><i style="width:${Math.max(ahora, 0.6)}%"></i></span></li>`).join('')}</ul><p class="pie">Reparto mundial de visitas web en ${mes(`${tr.fecha}-01`).toLowerCase()}, sin contar las apps. Fuente: Similarweb, vía ${fuera(tr.fuente, 'OfficeChai')}.</p>`);
 
 /* ---------- Novedades ---------- */
