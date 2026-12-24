@@ -22,6 +22,3 @@ jobs:
       - name: Probar sin publicar
         if: github.event_name == 'pull_request'
         run: bash auto/actualizar.sh --prueba
-      - name: Temporal
-        if: github.event_name == 'pull_request'
-        run: node auto/tmp-idiomas.mjs
