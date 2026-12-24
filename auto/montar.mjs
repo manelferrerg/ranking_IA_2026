@@ -9,12 +9,27 @@ const novedades = leer('novedades'), clas = leer('clasificaciones'), estado = le
 if (process.argv.includes('--hoy')) { estado.publicado = hoyEnMadrid(); guardar('estado', estado); }
 const avisoPor = new Map(avisos.map(a => [a.id, a])), productoPor = new Map(productos.map(p => [p.id, p]));
 
+/* ---------- Tipos de IA ---------- */
+// Cada producto tiene en productos.json su tipo («cat») y su grupo dentro del tipo («sub»).
+// «y»: los que son de otro tipo pero también sirven para esto, según el campo «types».
+const TIPOS = [
+  { id: 'chat', titulo: 'Chat y búsqueda', subs: ['Asistentes', 'Buscadores con IA', 'Probar y comparar modelos', 'Navegadores y apps con IA dentro', 'Personajes y compañía'], y: ['También tienen chat o buscador', /chat|búsqueda/] },
+  { id: 'imagen', titulo: 'Imágenes y diseño', subs: ['Crear imágenes', 'Retocar fotos', 'Diseño y anuncios', 'Modelos 3D'], y: ['También crean imágenes', /generación de imágenes/] },
+  { id: 'video', titulo: 'Vídeo', subs: ['Crear vídeos', 'Presentadores virtuales', 'Editar vídeos'], y: ['También hacen vídeos', /vídeo/] },
+  { id: 'audio', titulo: 'Voz, música y audio', subs: ['Voz y doblaje', 'Música', 'Transcribir reuniones y audios'], y: ['También trabajan con voz o sonido', /voz|música|transcripción/] },
+  { id: 'codigo', titulo: 'Programación', subs: ['Programar con IA', 'Crear apps y webs sin programar', 'Modelos y herramientas para desarrolladores'], y: ['También sirven para programar', /programación/] },
+  { id: 'texto', titulo: 'Escritura y presentaciones', subs: ['Escribir y corregir', 'Presentaciones'], y: ['También escriben o hacen presentaciones', /escritura|presentaciones/] },
+  { id: 'trabajo', titulo: 'Trabajo y automatización', subs: ['Notas y documentos', 'Agentes y automatización'], y: ['También ayudan en el trabajo', /productividad|automatización/] },
+  { id: 'estudio', titulo: 'Estudio y traducción', subs: ['Deberes', 'Investigación', 'Traducir'], y: ['También sirven para estudiar', /educación/] },
+];
+
 /* ---------- Comprobaciones ---------- */
 const errores = [];
 productos.sort((a, b) => a.n - b.n).forEach((p, i) => {
   if (p.n !== i + 1) errores.push(`El puesto ${i + 1} falta o está repetido (${p.name}).`);
   if (i && p.score > productos[i - 1].score) errores.push(`${p.name} tiene más nota que el puesto anterior.`);
   if (p.url && !/^https:\/\//.test(p.url)) errores.push(`Enlace no válido en ${p.name}.`);
+  if (!TIPOS.some(t => t.id === p.cat && t.subs.includes(p.sub))) errores.push(`${p.name} no tiene un tipo y un grupo válidos.`);
   for (const a of p.inc) if (!avisoPor.has(a)) errores.push(`${p.name} cita un aviso que no existe: ${a}.`);
 });
 if (productoPor.size !== productos.length) errores.push('Hay productos con el mismo identificador.');
@@ -39,8 +54,26 @@ const enlaces = html => html.replace(/<a href=/g, '<a target="_blank" rel="noope
 const numero = n => String(n).replace('.', ',');
 const agrupar = (lista, clave) => lista.reduce((m, x) => m.set(clave(x), [...(m.get(clave(x)) || []), x]), new Map());
 
-const seccion = (id, titulo, color, n, dentro, { claro = false, filtra = false, intro = '' } = {}) => `
-<details class="sec" id="${id}"${filtra ? ' data-filtra' : ''} style="--pb:${color}${claro ? ';--pt:#111;--pn:rgba(255,255,255,.45)' : ''}"><summary><h2>${titulo}</h2>${n === '' ? '<span></span>' : `<span class="n">${n}</span>`}${chev}</summary>
+const ICONOS = {
+  ranking: '<path d="M4 20v-7h5v7M9 20V5h6v15M15 20V10h5v10M2 20h20"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  imagen: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 17l5-4 3 2.5 4-4.5 5 5"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+  audio: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  codigo: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+  texto: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+  trabajo: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  estudio: '<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c3 2.5 9 2.5 12 0v-4.5"/>',
+  chats: '<path d="M4 6l6 6-6 6M12 18h8"/>',
+  novedades: '<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+  clasificaciones: '<path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/>',
+  avisos: '<path d="M12 4l9 16H3zM12 10v5M12 17.5v.1"/>',
+  como: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>',
+};
+// Colores de las barras: magenta con letra blanca, coral y verde con letra negra, y un tono suave para lo secundario.
+const COLOR = { magenta: '#D0417E', coral: '#f87c56;--pt:#111;--pn:rgba(255,255,255,.45)', verde: '#92b558;--pt:#111;--pn:rgba(255,255,255,.45)', suave: 'var(--wing);--pt:var(--ink);--pn:var(--chip)', tinta: 'light-dark(#111,#34343a);--pn:rgba(255,255,255,.2)' };
+const seccion = (id, titulo, color, n, dentro, { filtra = false, tipo = false, intro = '' } = {}) => `
+<details class="sec${tipo ? ' tipo' : ''}" id="${id}"${filtra ? ' data-filtra' : ''} style="--pb:${COLOR[color]}"><summary><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[id]}</svg><h2>${titulo}</h2>${n === '' ? '<span></span>' : `<span class="n">${n}</span>`}${chev}</summary>
 <div class="dentro">${intro ? `<p class="intro">${intro}</p>` : ''}${filtra ? '<p class="intro vacio" hidden>Nada coincide aquí con los filtros.</p>' : ''}${dentro}</div></details>`;
 const grupo = (titulo, n, dentro, { id = '', filtra = false } = {}) =>
   `<details class="grp"${id ? ` id="${id}"` : ''}${filtra ? ' data-filtra' : ''}><summary><span>${titulo}</span>${n === '' ? '' : `<small${filtra ? ' class="cuantos"' : ''}>${n}</small>`}${chev}</summary><div class="gin">${dentro}</div></details>`;
@@ -56,26 +89,42 @@ const marcas = m => { const x = m.filter(Boolean); return x.length ? `<p class="
 const procedencia = p => p.origin === 'Solo ejemplos' ? `Solo en ${p.ej} de los 17 ejemplos` : p.origin + (p.ej ? `; también en ${p.ej} de los 17 ejemplos` : '');
 const dato = (t, d) => d ? `<div><dt>${t}</dt><dd>${esc(d)}</dd></div>` : '';
 
-function fichaProducto(p) {
-  const [nombre, extra] = separar(p.name), caido = estado.enlaces[p.id]?.dias >= 3, es = espanol(p), adonde = estado.redirige[p.id];
-  const tipos = p.types.split(' · '), datos = {
-    id: p.id, p: p.n, s: p.score, n: nombre, m: p.maker, u: p.url, o: p.origin, x: null,
-    t: tipos.map(t => t.replace(/ \(.*/, '')).join('|'), g: p.gratis ? 1 : '', r: p.sinRegistro ? 1 : '', a: p.abierto ? 1 : '', e: es ? 1 : '',
+const linea = (p, puesto) => {
+  const [nombre, extra] = separar(p.name), caido = estado.enlaces[p.id]?.dias >= 3;
+  return `<summary><span class="pos">${puesto}</span><span class="quien"><b>${esc(nombre)}</b><small>${esc(extra ? `${mayus(extra)} · ` : '')}${esc(mayus(p.types.split(' · ').slice(0, 3).map(corto).join(', ')))}</small>${p.status ? pill(p.status, p.cerrado ? 'neg' : 'mid') : ''}${caido ? pill('Enlace caído', 'mid') : ''}</span><span class="nota"><i style="--n:${p.score}%"></i>${p.score}</span>${chev}</summary>`;
+};
+const botonFav = p => `<button type="button" class="fav" data-fav="${p.id}" aria-pressed="false" aria-label="Favorita: ${esc(separar(p.name)[0])}">${estrella}</button>`;
+// En el ranking general solo va la línea; al abrirla, la página copia el detalle de la ficha de su tipo.
+const filaGeneral = p => `<li class="fila${p.cerrado ? ' cerrada' : ''}" data-id="${p.id}"><details>${linea(p, p.n)}</details>${botonFav(p)}</li>`;
+
+function fichaProducto(p, puesto) {
+  const es = espanol(p), adonde = estado.redirige[p.id], datos = {
+    id: p.id, p: p.n, s: p.score, n: separar(p.name)[0], m: p.maker, u: p.url, o: p.origin, x: buscable(`${p.name} ${p.maker} ${p.types} ${p.sub}`),
+    t: p.types.split(' · ').map(t => t.replace(/ \(.*/, '')).join('|'), g: p.gratis ? 1 : '', r: p.sinRegistro ? 1 : '', a: p.abierto ? 1 : '', e: es ? 1 : '',
   };
-  const attrs = Object.entries(datos).filter(([k, v]) => k !== 'x' && v !== '').map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
+  const attrs = Object.entries(datos).filter(([, v]) => v !== '').map(([k, v]) => `data-${k}="${k === 'x' ? v : esc(v)}"`).join(' ');
   const suyos = p.inc.map(id => avisoPor.get(id)), alAviso = a => `<button type="button" class="ir" data-ir="a-${a.id}">${esc(a.titulo)} ›</button>`;
   const susAvisos = suyos.filter(a => a.grupo).map(a => `<div class="aviso">${citasDeAviso.get(a.id) > 3 ? alAviso(a) : `<b>${esc(a.titulo)}</b>${enlaces(a.html)}`}</div>`).join('')
     + (suyos.some(a => !a.grupo) ? `<p class="pie" style="margin:0">Sobre los datos: ${suyos.filter(a => !a.grupo).map(alAviso).join(' · ')}</p>` : '');
-  return `<li class="fila${p.cerrado ? ' cerrada' : ''}" id="p-${p.id}" ${attrs} data-x="${buscable(`${p.name} ${p.maker} ${p.types}`)}"><details><summary><span class="pos">${p.n}</span><span class="quien"><b>${esc(nombre)}</b><small>${esc(extra ? `${mayus(extra)} · ` : '')}${esc(mayus(tipos.slice(0, 3).map(corto).join(', ')))}</small>${p.status ? pill(p.status, p.cerrado ? 'neg' : 'mid') : ''}${caido ? pill('Enlace caído', 'mid') : ''}</span><span class="nota"><i style="--n:${p.score}%"></i>${p.score}</span>${chev}</summary>
-<div class="det">${marcas([p.gratis && pill('Gratis', 'ok'), p.sinRegistro && pill('Sin registro', 'ok'), p.abierto && pill('Código abierto', 'ok'), es && pill('En español', 'ok')])}<dl>${dato('Quién lo hace', p.maker)}${dato('Tipo', mayus(p.types))}${dato('Precio', p.pay)}${dato('Dónde funciona', p.access)}${dato('Sin registro', p.sinRegistro)}${dato('Código abierto', p.abierto)}${dato('Puesto en a16z', p.a16z === '—' ? 'No aparece' : puestoA16z(p.a16z))}${dato('De dónde sale', procedencia(p))}${dato('Puesto en el artículo', p.art)}</dl>${susAvisos}
-<div class="acts">${p.url ? fuera(p.url, p.cerrado ? 'Ver su web' : `Abrir ${adonde || p.label}`, 'btn pri') : ''}<button type="button" class="btn" data-oculta="${p.id}">No me interesa</button></div></div></details><button type="button" class="fav" data-fav="${p.id}" aria-pressed="false" aria-label="Favorita: ${esc(nombre)}">${estrella}</button></li>`;
+  return `<li class="fila${p.cerrado ? ' cerrada' : ''}" id="p-${p.id}" ${attrs}><details>${linea(p, puesto)}
+<div class="det">${marcas([p.gratis && pill('Gratis', 'ok'), p.sinRegistro && pill('Sin registro', 'ok'), p.abierto && pill('Código abierto', 'ok'), es && pill('En español', 'ok')])}<dl>${dato('Quién lo hace', p.maker)}${dato('Tipo', mayus(p.types))}${dato('Precio', p.pay)}${dato('Dónde funciona', p.access)}${dato('Sin registro', p.sinRegistro)}${dato('Código abierto', p.abierto)}${dato('Puesto general', `${p.n} de ${productos.length}`)}${dato('Puesto en a16z', p.a16z === '—' ? 'No aparece' : puestoA16z(p.a16z))}${dato('De dónde sale', procedencia(p))}${dato('Puesto en el artículo', p.art)}</dl>${susAvisos}
+<div class="acts">${p.url ? fuera(p.url, p.cerrado ? 'Ver su web' : `Abrir ${adonde || p.label}`, 'btn pri') : ''}<button type="button" class="btn" data-oculta="${p.id}">No me interesa</button></div></div></details>${botonFav(p)}</li>`;
 }
+const seccionesPorTipo = TIPOS.map((t, i) => {
+  const suyos = productos.filter(p => p.cat === t.id);
+  const otros = productos.filter(p => p.cat !== t.id && !p.cerrado && t.y[1].test(p.types));
+  return seccion(t.id, t.titulo, ['magenta', 'coral', 'verde'][i % 3], suyos.length, t.subs.map(sub => {
+    const del = suyos.filter(p => p.sub === sub);
+    return grupo(sub, del.length, `<ul class="lista">${del.map((p, k) => fichaProducto(p, k + 1)).join('')}</ul>`, { filtra: true });
+  }).join('') + (otros.length ? `<p class="otros"><b>${t.y[0]}:</b> ${otros.map(p => `<button type="button" class="ir" data-ir="p-${p.id}">${esc(separar(p.name)[0])}</button>`).join(', ')}.</p>` : ''), { filtra: true, tipo: true });
+}).join('');
+
 const TRAMOS = [[80, 100], [70, 79], [60, 69], [50, 59], [40, 49], [0, 39]];
 const tramos = TRAMOS.map(([de, a]) => {
   const suyos = productos.filter(p => p.score >= de && p.score <= a); if (!suyos.length) return '';
   const notas = [...new Set(suyos.map(p => p.score))];
   const rango = notas.length > 1 ? `nota ${notas.at(-1)} a ${notas[0]}` : `nota ${notas[0]}`;
-  return grupo(`Puestos ${suyos[0].n} a ${suyos.at(-1).n} <small>· ${rango}</small>`, suyos.length, `<ul class="lista">${suyos.map(fichaProducto).join('')}</ul>`, { filtra: true });
+  return grupo(`Puestos ${suyos[0].n} a ${suyos.at(-1).n} <small>· ${rango}</small>`, suyos.length, `<ul class="lista">${suyos.map(filaGeneral).join('')}</ul>`, { filtra: true });
 }).join('') + grupo('Todos en este orden', '', '<ul class="lista" id="plana"></ul>', { id: 'grupoPlano', filtra: true })
   + '<details class="grp" id="misOcultas" hidden><summary><span>Las que has ocultado</span><small id="nOcultas"></small>' + chev + '</summary><div class="gin"><ul class="tabla" id="listaOcultas"></ul></div></details>';
 
@@ -131,29 +180,34 @@ const comoSeHizo = [
 ].join('');
 
 /* ---------- Página ---------- */
-const secciones = [
-  seccion('novedades', 'Novedades', '#f87c56', novedades.length, listaNovedades, { claro: true }),
-  seccion('ranking', 'Ranking', '#D0417E', productos.length, tramos, { filtra: true, intro: 'La nota va de 0 a 100 y mide relevancia: utilidad, uso, interés profesional, calidad y estabilidad. <button type="button" class="ir" data-ir="nota">Cómo se pone ›</button>' }),
-  seccion('chats', 'Chats sin interfaz propia', '#92b558', chats.length, seccionChats, { claro: true, filtra: true, intro: 'Modelos abiertos que no tienen una app conocida, pero con los que se puede chatear. Van aparte porque no hay datos de uso para compararlos con los demás. <b>HuggingChat ya no es gratis en la práctica:</b> pide cuenta y saldo desde octubre de 2026.' }),
-  seccion('clasificaciones', 'Qué dicen otras clasificaciones', 'linear-gradient(90deg,#D0417E,#b3336a)', Object.keys(clas.arena).length + 1, arenas + trafico, { intro: 'Sirven de referencia para revisar las notas. Miden cosas distintas: Arena puntúa modelos, no productos.' }),
-  seccion('avisos', 'Avisos sobre productos', '#b4461f', publicos.length, listaAvisos),
-  seccion('como', 'Cómo se hizo', 'light-dark(#111,#34343a)', '', comoSeHizo),
-].join('\n');
-
-// En la cabecera, la novedad de los últimos días que afecta al producto mejor situado.
+// Encima de las novedades va, a la vista, la de los últimos días que afecta al producto mejor situado.
 const puesto = n => productoPor.get(n.producto)?.n ?? Infinity;
 const destacada = novedades.filter(n => diasEntre(n.fecha, novedades[0].fecha) <= 7).sort((a, b) => puesto(a) - puesto(b))[0];
-const primero = productos[0], lider = clas.arena.texto;
+const lider = clas.arena.texto;
 const tira = (id, antes, texto) => `<button type="button" data-ir="${id}"><span>${antes} <b>${esc(texto)}</b> ›</span></button>`;
+const tiras = `<div class="tiras">${tira('novedades', 'Novedad destacada:', destacada.titulo)}${lider ? tira('clasificaciones', 'Mejor modelo según Arena:', lider.filas[0].modelo) : ''}</div>`;
+
+const secciones = [
+  seccion('ranking', 'Ranking general', 'tinta', productos.length, tramos, { filtra: true, intro: 'La nota va de 0 a 100 y mide relevancia: utilidad, uso, interés profesional, calidad y estabilidad. <button type="button" class="ir" data-ir="nota">Cómo se pone ›</button>' }),
+  '<p class="bloque">Por tipo de IA</p>',
+  seccionesPorTipo,
+  seccion('chats', 'Chats sin interfaz propia', 'verde', chats.length, seccionChats, { filtra: true, intro: 'Modelos abiertos que no tienen una app conocida, pero con los que se puede chatear. Van aparte porque no hay datos de uso para compararlos con los demás. <b>HuggingChat ya no es gratis en la práctica:</b> pide cuenta y saldo desde octubre de 2026.' }),
+  '<p class="bloque">Para estar al día</p>',
+  tiras,
+  seccion('novedades', 'Novedades', 'suave', novedades.length, listaNovedades),
+  seccion('clasificaciones', 'Qué dicen otras clasificaciones', 'suave', Object.keys(clas.arena).length + 1, arenas + trafico, { intro: 'Sirven de referencia para revisar las notas. Miden cosas distintas: Arena puntúa modelos, no productos.' }),
+  seccion('avisos', 'Avisos sobre productos', 'suave', publicos.length, listaAvisos),
+  seccion('como', 'Cómo se hizo', 'suave', '', comoSeHizo),
+].join('\n');
+
 const tiposUnicos = [...new Set(productos.flatMap(p => p.types.split(' · ').map(t => t.replace(/ \(.*/, ''))))].filter(t => t !== 'Otro').sort((a, b) => a.localeCompare(b, 'es'));
 const opciones = (todas, l) => `<option value="">${todas}</option>` + l.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
 const icono = readFileSync(`${RAIZ}/icono.svg`, 'utf8').trim().replace('<svg ', '<svg aria-hidden="true" ');
 
 const piezas = {
   ICONO: icono,
-  SUBTITULO: `${productos.length} productos de inteligencia artificial generativa, ordenados por relevancia`,
+  SUBTITULO: `${productos.length} IA para chatear, crear imágenes y vídeos, programar, escribir y más`,
   ESTADO: `Último cambio publicado el ${fechaLarga(estado.publicado)}.`,
-  TIRAS: tira('novedades', 'Novedad destacada:', destacada.titulo) + tira(`p-${primero.id}`, 'Número 1 del ranking:', `${separar(primero.name)[0]}, con un ${primero.score}`) + (lider ? tira('clasificaciones', 'Mejor modelo según Arena:', lider.filas[0].modelo) : ''),
   TIPOS: opciones('Todos los tipos', [...tiposUnicos.map(t => [t, mayus(t)]), ['Otro', 'Otro']]),
   ORIGENES: opciones('Todos los orígenes', [...new Set(productos.map(p => p.origin))].map(o => [o, o])),
   SECCIONES: secciones,

@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Paleta y tipos: tinta negra, magenta #D0417E, coral #f87c56,
-   verde #92b558; Fraunces para títulos y Figtree para el texto.
-   Todo es plegable: secciones de color, dentro grupos, y dentro fichas. */
+/* Paleta: tinta negra, magenta #D0417E, coral #f87c56 y verde #92b558.
+   Fraunces para títulos y Figtree para el texto.
+   Todo es plegable: barras de color, dentro grupos, y dentro fichas. */
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0f0f10);--ink:light-dark(#111,#f3f3f3);--soft:light-dark(#5f5f66,#a7a7ad);
 --card:light-dark(#fff,#1b1b1e);--line:light-dark(#ece2e6,#34303a);--wing:light-dark(#fcebf2,#25141c);
@@ -43,7 +43,7 @@ summary::-webkit-details-marker{display:none}
 .sub{margin:4px 0 0;color:var(--soft)}
 .estado{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:14px;color:var(--soft)}
 .estado::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grn);flex:none}
-.tiras{margin:14px 0 0;display:grid;gap:2px}
+.tiras{margin:0 6px 10px;display:grid;gap:2px}
 .tiras button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:36px;padding:5px 0;border:0;background:none;text-align:left;font-size:15px;line-height:1.35;color:var(--soft)}
 .tiras b{color:var(--ink);font-weight:600}
 .tiras button:hover b{color:var(--vio)}
@@ -66,9 +66,13 @@ input[type=search],select{width:100%;min-height:46px;font-size:16px;border-radiu
 details[open]>summary>.chev{transform:translateY(2px) rotate(-135deg)}
 /* secciones */
 .sec{margin:10px 0}
-.sec>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:12px;align-items:center;min-height:58px;padding:10px 20px;border-radius:14px;background:var(--pb);color:var(--pt,#fff);box-shadow:0 2px 6px rgba(0,0,0,.14);transition:transform .15s ease,filter .2s}
+.sec>summary{display:grid;grid-template-columns:24px minmax(0,1fr) auto 12px;gap:12px;align-items:center;min-height:58px;padding:10px 20px;border-radius:14px;background:var(--pb);color:var(--pt,#fff);box-shadow:0 2px 6px rgba(0,0,0,.14);transition:transform .15s ease,filter .2s}
 .sec>summary:active{transform:scale(.985)}
+.sec>summary svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sec>summary h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0}
+.bloque{margin:24px 6px 8px;font-weight:600;color:var(--soft)}
+.otros{margin:14px 6px 0;font-size:15px;line-height:1.7;color:var(--soft)}
+.otros b{color:var(--ink);font-weight:600}.otros .ir{font-size:15px}
 .sec>summary .n{font-size:13px;font-weight:600;background:var(--pn,rgba(0,0,0,.2));border-radius:999px;padding:3px 10px;white-space:nowrap}
 .dentro{padding:12px 0 14px}
 .intro{margin:0 6px 10px;max-width:70ch;font-size:15px;color:var(--soft)}
@@ -158,12 +162,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 <header>
   <div class="marca"><!--ICONO--><div><h1>Ranking IA</h1><p class="sub"><!--SUBTITULO--></p></div></div>
   <p class="estado" id="estado"><!--ESTADO--></p>
-  <div class="tiras"><!--TIRAS--></div>
 </header>
 
 <div class="fold"><button type="button" id="abrir">Desplegar</button><button type="button" id="cerrar">Plegar</button></div>
 
-<input type="search" id="q" placeholder="Buscar un producto, una empresa o un tipo…" aria-label="Buscar" autocomplete="off">
+<input type="search" id="q" placeholder="Busca un producto, empresa o tipo…" aria-label="Buscar" autocomplete="off">
 <div class="filtros" id="filtros" role="group" aria-label="Filtros rápidos">
   <button type="button" data-f="g" aria-pressed="false">Gratis</button>
   <button type="button" data-f="r" aria-pressed="false">Sin registro</button>
@@ -200,38 +203,48 @@ function decir(texto, boton, accion) {
 }
 
 /* Filtros */
-const filas = todos('.fila[data-id]'), productos = filas.filter(f => f.dataset.p), casa = new Map(filas.map(f => [f, f.parentNode]));
+// «fichas» son las completas, una por producto o chat. En el ranking general hay otra fila de cada
+// producto, solo con la línea que se ve plegada: lleva el mismo data-id.
+const filas = todos('.fila[data-id]'), fichas = filas.filter(f => f.dataset.n), productos = fichas.filter(f => f.dataset.p);
+const ficha = new Map(fichas.map(f => [f.dataset.id, f])), generales = todos('#ranking .fila[data-id]'), casa = new Map(generales.map(f => [f, f.parentNode]));
 const secciones = todos('.sec'), grupos = todos('.sec .grp');
 const sinTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const activos = new Set();
+// Mientras hay un filtro, «previo» recuerda qué quiere abierto la persona, para dejarlo así al quitarlo.
 let previo = null;
+const poner = (d, abierto) => { d.open = abierto; if (previo?.has(d)) previo.set(d, abierto); };
 
 function filtrar() {
   const palabras = sinTildes($('q').value.trim()).split(/\s+/).filter(Boolean), tipo = $('tipo').value, origen = $('origen').value;
   const hay = palabras.length || activos.size || tipo || origen, plano = $('orden').value;
-  for (const f of filas) {
+  const valen = new Set();
+  for (const f of fichas) {
     const d = f.dataset;
     const vale = palabras.every(p => d.x.includes(p)) && (!tipo || (d.t || '').split('|').includes(tipo)) && (!origen || d.o === origen)
       && ['g', 'r', 'a', 'e'].every(k => !activos.has(k) || d[k]) && (!activos.has('fav') || fav.has(d.id));
-    f.hidden = !vale || ocultas.has(d.id);
+    if (vale && !ocultas.has(d.id)) valen.add(d.id);
   }
+  for (const f of filas) f.hidden = !valen.has(f.dataset.id);
   for (const g of todos('.grp[data-filtra]')) {
     const n = todos('.fila[data-id]', g).filter(f => !f.hidden).length;
     g.hidden = !n; const c = g.querySelector('.cuantos'); if (c) c.textContent = n;
   }
   for (const s of todos('.sec[data-filtra]')) {
-    const suyas = filas.filter(f => s.contains(f)), n = suyas.filter(f => !f.hidden).length;
+    const suyas = filas.filter(f => s.contains(f) && !ocultas.has(f.dataset.id)), n = suyas.filter(f => !f.hidden).length;
     s.querySelector('.n').textContent = hay ? `${n} de ${suyas.length}` : suyas.length;
     s.querySelector('.vacio').hidden = n > 0;
   }
-  // Al filtrar se abre lo que tiene resultados; al quitar los filtros, todo vuelve a como estaba.
+  // Al filtrar, los apartados que ya estaban abiertos siguen abiertos si algo coincide. Si no hay ninguno
+  // y coinciden pocos, se abren el ranking general y los chats; si son muchos, basta la cuenta de cada barra.
   if (hay || plano) {
     if (!previo) previo = new Map([...secciones, ...grupos].map(d => [d, d.open]));
-    for (const s of todos('.sec[data-filtra]')) s.open = filas.some(f => s.contains(f) && !f.hidden) && (Boolean(hay) || s.id === 'ranking');
-    for (const g of todos('.grp[data-filtra]')) g.open = true;
+    const lista = todos('.sec[data-filtra]').map(s => ({ s, algo: filas.some(f => s.contains(f) && !f.hidden), suya: previo.get(s) }));
+    const solo = valen.size <= 40 && !lista.some(x => x.suya && x.algo);
+    for (const { s, algo, suya } of lista) s.open = algo && (suya || (plano && s.id === 'ranking') || (Boolean(hay) && solo && !s.classList.contains('tipo')));
+    for (const g of todos('#ranking .grp[data-filtra],#chats .grp[data-filtra]')) g.open = true;
   } else if (previo) { for (const [d, abierto] of previo) d.open = abierto; previo = null; }
-  const n = productos.filter(f => !f.hidden).length, m = filas.filter(f => !f.dataset.p && !f.hidden).length;
-  $('cuenta').textContent = hay ? (n + m ? `${n} del ranking y ${m} de los chats sin interfaz propia` : activos.has('fav') && !fav.size ? 'Aún no tienes favoritas: toca la estrella de cualquier ficha.' : 'Nada coincide con esos filtros.') : '';
+  const n = productos.filter(f => !f.hidden).length, m = valen.size - n;
+  $('cuenta').textContent = hay ? (n + m ? `${n} del ranking y ${m} de los chats sin interfaz propia.${todos('.sec[data-filtra]').some(s => s.open) ? '' : ' Abre el apartado que te interese.'}` : activos.has('fav') && !fav.size ? 'Aún no tienes favoritas: toca la estrella de cualquier ficha.' : 'Nada coincide con esos filtros.') : '';
   if (hay) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Quitar filtros'; b.onclick = limpiar; $('cuenta').append(b); }
   $('misOcultas').hidden = !ocultas.size; $('nOcultas').textContent = ocultas.size;
   $('listaOcultas').replaceChildren(...productos.filter(f => ocultas.has(f.dataset.id)).map(f => {
@@ -246,8 +259,9 @@ function limpiar() {
 }
 function ordenar() {
   const o = $('orden').value, lista = $('plana');
-  if (o) lista.append(...[...productos].sort((a, b) => a.dataset[o === 'nombre' ? 'n' : 'm'].localeCompare(b.dataset[o === 'nombre' ? 'n' : 'm'], 'es') || a.dataset.p - b.dataset.p));
-  else for (const f of productos) casa.get(f).append(f);
+  const clave = f => ficha.get(f.dataset.id).dataset[o === 'nombre' ? 'n' : 'm'];
+  if (o) lista.append(...[...generales].sort((a, b) => clave(a).localeCompare(clave(b), 'es')));
+  else for (const f of generales) casa.get(f).append(f);
   filtrar();
 }
 $('q').addEventListener('input', filtrar); $('tipo').addEventListener('change', filtrar); $('origen').addEventListener('change', filtrar); $('orden').addEventListener('change', ordenar);
@@ -258,15 +272,25 @@ $('filtros').addEventListener('click', e => {
 });
 
 /* Desplegar y plegar: secciones y grupos; las fichas se abren una a una. */
-$('abrir').onclick = () => { [...secciones, ...grupos].forEach(d => { d.open = true; }); };
-$('cerrar').onclick = () => { todos('details').forEach(d => { d.open = false; }); };
-$('ranking').addEventListener('toggle', e => { if (e.target === $('ranking') && e.target.open && !grupos.some(g => $('ranking').contains(g) && g.open)) $('ranking').querySelector('.grp').open = true; });
+$('abrir').onclick = () => [...secciones, ...grupos].forEach(d => poner(d, true));
+$('cerrar').onclick = () => todos('details').forEach(d => poner(d, false));
+document.addEventListener('click', e => { const d = e.target.closest('summary')?.parentNode; if (previo?.has(d)) previo.set(d, !d.open); });
+// Al abrir un tipo se ven todos sus grupos; al abrir el ranking general, el primero.
+for (const s of todos('.sec.tipo,#ranking')) s.addEventListener('toggle', () => {
+  const suyos = todos('.grp[data-filtra]', s).filter(g => g.id !== 'grupoPlano');
+  if (s.open && !suyos.some(g => g.open)) (s.id === 'ranking' ? suyos.slice(0, 1) : suyos).forEach(g => poner(g, true));
+});
+// La fila del ranking general copia el detalle de su ficha la primera vez que se abre.
+$('ranking').addEventListener('toggle', e => {
+  const f = e.target.parentNode;
+  if (e.target.open && f.matches('.fila') && !e.target.querySelector('.det')) e.target.append(ficha.get(f.dataset.id).querySelector('.det').cloneNode(true));
+}, true);
 
 /* Ir a una ficha, un aviso o una sección, abriendo lo que haga falta. */
 function ir(id) {
   const x = $(id); if (!x) return;
   if (x.hidden) { ocultas.delete(x.dataset.id); guardar(); limpiar(); }
-  for (let p = x; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+  for (let p = x; p; p = p.parentElement) if (p.tagName === 'DETAILS') poner(p, true);
   const d = x.querySelector(':scope > details'); if (d) d.open = true;
   x.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
   if (!x.classList.contains('sec')) { x.classList.add('flash'); setTimeout(() => x.classList.remove('flash'), 1800); }
@@ -274,24 +298,24 @@ function ir(id) {
 const desdeEnlace = () => { const h = decodeURIComponent(location.hash.slice(1)); if (h) ir(h); };
 addEventListener('hashchange', desdeEnlace);
 
-const pintarFav = b => { const on = fav.has(b.dataset.fav); b.setAttribute('aria-pressed', on); };
-todos('.fav').forEach(pintarFav);
+const pintarFav = () => todos('.fav').forEach(b => b.setAttribute('aria-pressed', fav.has(b.dataset.fav)));
+pintarFav();
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ir],[data-fav],[data-oculta]'); if (!b) return;
   if (b.dataset.ir) ir(b.dataset.ir);
   else if (b.dataset.fav) {
-    const id = b.dataset.fav; fav.has(id) ? fav.delete(id) : fav.add(id); pintarFav(b);
+    const id = b.dataset.fav; fav.has(id) ? fav.delete(id) : fav.add(id); pintarFav();
     if (!guardar()) decir('Este navegador no deja guardar las favoritas.');
     if (activos.has('fav')) filtrar();
   } else {
-    const id = b.dataset.oculta, f = b.closest('.fila'); ocultas.add(id); guardar(); filtrar();
+    const id = b.dataset.oculta, f = ficha.get(id); ocultas.add(id); guardar(); filtrar();
     decir(`${f.dataset.n} ya no aparece.`, 'Deshacer', () => { ocultas.delete(id); guardar(); filtrar(); });
   }
 });
 
 $('copiar').onclick = async () => {
-  const lista = productos.filter(f => !f.hidden), titulos = ['Puesto', 'Nombre', 'Nota', 'Enlace', ...todos('dt', productos[0]).map(d => d.textContent)];
-  const texto = [titulos, ...lista.map(f => [f.dataset.p, f.dataset.n, f.dataset.s, f.dataset.u, ...titulos.slice(4).map(t => todos('dt', f).find(d => d.textContent === t)?.nextElementSibling.textContent || '')])].map(l => l.join('\t')).join('\n');
+  const lista = productos.filter(f => !f.hidden).sort((a, b) => a.dataset.p - b.dataset.p), titulos = ['Puesto', 'Nombre', 'Nota', 'Apartado', 'Grupo', 'Enlace', ...new Set(productos.flatMap(f => todos('dt', f)).map(d => d.textContent).filter(t => t !== 'Puesto general'))];
+  const texto = [titulos, ...lista.map(f => [f.dataset.p, f.dataset.n, f.dataset.s, f.closest('.sec').querySelector('h2').textContent, f.closest('.grp').querySelector('span').textContent, f.dataset.u, ...titulos.slice(6).map(t => todos('dt', f).find(d => d.textContent === t)?.nextElementSibling.textContent || '')])].map(l => l.join('\t')).join('\n');
   try { await navigator.clipboard.writeText(texto); decir(`${lista.length} filas copiadas. Pégalas en Excel.`); } catch { decir('El navegador no ha dejado copiar.'); }
 };
 

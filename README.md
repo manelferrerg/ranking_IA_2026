@@ -7,6 +7,8 @@ La página se monta sola a partir de los datos. `index.html` no se edita a mano.
 | Qué quieres cambiar | Dónde |
 | --- | --- |
 | Notas, puestos, precios y enlaces de los productos | `datos/productos.json` |
+| En qué tipo y grupo sale cada producto | campos `cat` y `sub` de `datos/productos.json` |
+| Nombres, orden y grupos de los tipos | `TIPOS`, al principio de `auto/montar.mjs` |
 | Avisos | `datos/avisos.json` |
 | Chats sin interfaz propia | `datos/chats.json` y `datos/chats-en-espera.json` |
 | Novedades | `datos/novedades.json` |
