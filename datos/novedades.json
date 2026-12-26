@@ -1,4 +1,5 @@
 [
+{"fecha":"2026-12-26","tipo":"entra","titulo":"Modelo nuevo para chatear: c4ai-command-r-08-2024","texto":"Detectado en HuggingChat. Sin revisar todavía.","enlace":"https://huggingface.co/chat/models/CohereLabs/c4ai-command-r-08-2024","producto":null,"auto":true},
 {"fecha":"2026-12-24","tipo":"cambia","titulo":"Página nueva","texto":"Diseño nuevo, con las IA agrupadas por tipo, filtros rápidos, favoritas, este apartado de novedades y revisión diaria automática.","enlace":null,"producto":null,"auto":false},
 {"fecha":"2026-12-24","tipo":"sale","titulo":"Cinco productos cerrados salen del ranking","texto":"Sora, DreamStudio, Remove.bg, Anything y Mem, que se apaga en enero, quedan en un grupo aparte, sin puesto ni nota. El ranking pasa de 135 a 130.","enlace":null,"producto":null,"auto":false},
 {"fecha":"2026-12-24","tipo":"cambia","titulo":"Cambian tres notas","texto":"Muse sube de 45 a 60 porque ya funciona en España. Character.ai baja de 50 a 40 por su venta, y OpenEvidence, de 55 a 35 porque no se puede usar en Europa.","enlace":null,"producto":null,"auto":false},

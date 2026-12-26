@@ -1,5 +1,5 @@
 {
- "publicado": "2026-12-25",
+ "publicado": "2026-12-26",
  "enlaces": {},
  "redirige": {
   "chat:mimo": "mi.com"
@@ -29,6 +29,7 @@
   "Amazon-FMR/Ergo",
   "ByteDance-Seed/UI-TARS-1.5-7B",
   "CohereLabs/c4ai-command-a-03-2025",
+  "CohereLabs/c4ai-command-r-08-2024",
   "CohereLabs/c4ai-command-r-plus-08-2024",
   "CohereLabs/c4ai-command-r7b-12-2024",
   "CohereLabs/command-a-plus-05-2026-bf16",
@@ -146,6 +147,12 @@
   "~z-ai/glm-latest"
  ],
  "detectados": [
+  {
+   "id": "CohereLabs/c4ai-command-r-08-2024",
+   "visto": "2026-12-26",
+   "donde": "HuggingChat",
+   "enlace": "https://huggingface.co/chat/models/CohereLabs/c4ai-command-r-08-2024"
+  },
   {
    "id": "tencent/Hy4.1-flash",
    "visto": "2026-12-22",
