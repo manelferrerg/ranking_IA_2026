@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lo ejecuta GitHub cada mañana: revisa enlaces, modelos y clasificaciones, rehace la
+# Lo ejecuta GitHub cada noche: revisa enlaces, modelos y clasificaciones, rehace la
 # página y la publica si algo ha cambiado. Con --prueba hace lo mismo sin publicar.
 set -euo pipefail
 cd "$(dirname "$0")/.."

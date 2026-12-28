@@ -1,7 +1,10 @@
-name: Revisar el ranking cada mañana
+name: Revisar el ranking cada día
 on:
   schedule:
-    - cron: "45 6 * * *"    # 7:45 en Madrid en invierno, 8:45 en verano
+    # GitHub lanza esto con mucho retraso (unas 7 horas en diciembre de 2026). Por eso va de
+    # noche y dos veces: así hay una revisión hecha por la mañana. Repetirla no duplica nada.
+    - cron: "20 22 * * *"   # 23:20 en Madrid en invierno, 0:20 en verano
+    - cron: "20 4 * * *"    # 5:20 en Madrid en invierno, 6:20 en verano
   workflow_dispatch:        # botón «Run workflow» para hacerlo a mano
   pull_request:             # en una propuesta de cambios solo prueba: no publica nada
 permissions:

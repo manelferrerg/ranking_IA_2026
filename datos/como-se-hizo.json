@@ -8,8 +8,8 @@
   ],
   [
    "Veo 3",
-   "Modelo de vídeo de Google. Se usa dentro de Gemini y de Google Flow (Google Labs).",
-   "Gemini · Google Labs"
+   "Modelo de vídeo de Google. Se usa dentro de Gemini y de Google Flow.",
+   "Gemini · Google Flow"
   ],
   [
    "Flux",
@@ -270,7 +270,7 @@
  "debiles": [
   "<strong>Dato menos sólido.</strong> AI Gallery: su identidad es una inferencia razonada, no un dato confirmado por a16z ni por Sensor Tower.",
   "<strong>Supuesto oculto.</strong> La relevancia es un juicio con unos pesos elegidos. Las posiciones de a16z la anclan, pero utilidad, calidad y relevancia profesional son valoraciones propias: una diferencia de 5 puntos no es significativa.",
-  "<strong>Salto lógico.</strong> Mezclar orígenes en un solo ranking compara productos medidos con fuentes distintas: los 54 del artículo y los de a16z tienen datos de uso de agosto de 2026; los 18 «solo ejemplos» no tienen ninguno, y su adopción es una estimación. Además, precios y plataformas de las apps chinas proceden de fichas de App Store de una sola región."
+  "<strong>Salto lógico.</strong> Mezclar orígenes en un solo ranking compara productos medidos con fuentes distintas: los 54 del artículo y los de a16z tienen datos de uso de agosto de 2026; los 18 «solo ejemplos» y los que añade la revisión semanal no tienen ninguno, y su adopción es una estimación. Además, precios y plataformas de las apps chinas proceden de fichas de App Store de una sola región."
  ],
  "dudas": [
   "Identidad y propietario de AI Gallery.",
