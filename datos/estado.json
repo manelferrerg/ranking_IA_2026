@@ -261,7 +261,13 @@
   "photomath": "App Store",
   "faceapp": "App Store",
   "snow": "App Store",
-  "facemoji-keyboard": "App Store"
+  "facemoji-keyboard": "App Store",
+  "deepl": "web",
+  "github-copilot": "web",
+  "google-flow": "web",
+  "krea": "web",
+  "mistral-vibe": "App Store",
+  "lumo": "App Store"
  },
  "revisado": true
 }
