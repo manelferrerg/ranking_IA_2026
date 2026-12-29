@@ -21,7 +21,7 @@ Después, `node auto/montar.mjs` rehace la página. Si no lo ejecutas, lo hace G
 
 ## Revisión diaria
 
-GitHub ejecuta `auto/actualizar.sh` dos veces cada noche, a las 23:20 y a las 5:20 de Madrid (una hora más en verano). Puede empezar varias horas tarde: por eso va de noche y repetida. También se puede lanzar a mano en **Actions > Revisar el ranking cada día > Run workflow**.
+GitHub ejecuta `auto/actualizar.sh` dos veces cada noche, a las 21:20 y a las 3:20 de Madrid (una hora más en verano). Puede empezar hasta diez horas tarde: por eso va de noche y repetida. También se puede lanzar a mano en **Actions > Revisar el ranking cada día > Run workflow**.
 
 - Prueba todos los enlaces. Avisa de los que llevan tres días sin abrirse y de los que pasan a otra web.
 - Busca modelos nuevos en HuggingChat y OpenRouter, y comprueba cuáles son gratis.
