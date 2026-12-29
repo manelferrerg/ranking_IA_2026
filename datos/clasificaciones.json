@@ -2,20 +2,20 @@
  "arena": {
   "texto": {
    "titulo": "Conversar",
-   "fecha": "2026-12-24",
+   "fecha": "2026-12-28",
    "filas": [
     {
      "puesto": 1,
      "modelo": "GPT-6.3 Astra (Max)",
      "empresa": "openai",
-     "puntos": 1552,
+     "puntos": 1551,
      "licencia": "Proprietary"
     },
     {
      "puesto": 2,
      "modelo": "Gemini 4 Carbon (High)",
      "empresa": "google",
-     "puntos": 1529,
+     "puntos": 1531,
      "licencia": "Proprietary"
     },
     {
@@ -29,47 +29,47 @@
      "puesto": 4,
      "modelo": "Gemini 4 Neon (xHigh)",
      "empresa": "google",
-     "puntos": 1518,
+     "puntos": 1519,
      "licencia": "Proprietary"
     },
     {
      "puesto": 5,
      "modelo": "Muse Wonder (Max)",
      "empresa": "meta",
-     "puntos": 1515,
+     "puntos": 1514,
      "licencia": "Proprietary"
     },
     {
      "puesto": 6,
-     "modelo": "Claude Fable 5.2 (Max)",
-     "empresa": "anthropic",
-     "puntos": 1505,
-     "licencia": "Proprietary"
-    },
-    {
-     "puesto": 7,
      "modelo": "Claude Fable 5 (High)",
      "empresa": "anthropic",
      "puntos": 1504,
      "licencia": "Proprietary"
     },
     {
-     "puesto": 8,
-     "modelo": "Claude Opus 4.6 (High)",
+     "puesto": 7,
+     "modelo": "Claude Fable 5.2 (Max)",
      "empresa": "anthropic",
-     "puntos": 1503,
+     "puntos": 1504,
      "licencia": "Proprietary"
     },
     {
-     "puesto": 9,
+     "puesto": 8,
      "modelo": "Claude Opus 5.5 (High)",
      "empresa": "anthropic",
      "puntos": 1503,
      "licencia": "Proprietary"
     },
     {
+     "puesto": 9,
+     "modelo": "Claude Opus 4.6 (High)",
+     "empresa": "anthropic",
+     "puntos": 1503,
+     "licencia": "Proprietary"
+    },
+    {
      "puesto": 10,
-     "modelo": "Claude Fable 5.1 (Max)",
+     "modelo": "Claude Opus 4.7 (High)",
      "empresa": "anthropic",
      "puntos": 1501,
      "licencia": "Proprietary"
@@ -78,55 +78,55 @@
   },
   "web": {
    "titulo": "Programar webs",
-   "fecha": "2026-12-23",
+   "fecha": "2026-12-28",
    "filas": [
     {
      "puesto": 1,
      "modelo": "GPT-6.3 Astra (Max)",
      "empresa": "openai",
-     "puntos": 1938,
+     "puntos": 1936,
      "licencia": "Proprietary"
     },
     {
      "puesto": 2,
      "modelo": "Claude Opus 5.6 (High)",
      "empresa": "anthropic",
-     "puntos": 1853,
+     "puntos": 1861,
      "licencia": "Proprietary"
     },
     {
      "puesto": 3,
      "modelo": "Claude Opus 5.5 (Max)",
      "empresa": "anthropic",
-     "puntos": 1820,
+     "puntos": 1821,
      "licencia": "Proprietary"
     },
     {
      "puesto": 4,
      "modelo": "Claude Fable 5.2 (xHigh)",
      "empresa": "anthropic",
-     "puntos": 1815,
+     "puntos": 1816,
      "licencia": "Proprietary"
     },
     {
      "puesto": 5,
-     "modelo": "Kimi K3.2 Flash (Max)",
-     "empresa": "moonshot",
-     "puntos": 1780,
+     "modelo": "GPT-6.2 Astra (Max)",
+     "empresa": "openai",
+     "puntos": 1778,
      "licencia": "Proprietary"
     },
     {
      "puesto": 6,
-     "modelo": "GPT-6.2 Astra (Max)",
-     "empresa": "openai",
-     "puntos": 1779,
+     "modelo": "Kimi K3.2 Flash (Max)",
+     "empresa": "moonshot",
+     "puntos": 1773,
      "licencia": "Proprietary"
     },
     {
      "puesto": 7,
      "modelo": "Claude Sonnet 5.5 (xHigh)",
      "empresa": "anthropic",
-     "puntos": 1771,
+     "puntos": 1770,
      "licencia": "Proprietary"
     },
     {
@@ -140,14 +140,14 @@
      "puesto": 9,
      "modelo": "Gemini 4 Neon (xHigh)",
      "empresa": "google",
-     "puntos": 1762,
+     "puntos": 1761,
      "licencia": "Proprietary"
     },
     {
      "puesto": 10,
      "modelo": "Gemini 4 Carbon (High)",
      "empresa": "google",
-     "puntos": 1758,
+     "puntos": 1759,
      "licencia": "Proprietary"
     }
    ]
