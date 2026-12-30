@@ -78,76 +78,76 @@
   },
   "web": {
    "titulo": "Programar webs",
-   "fecha": "2026-12-28",
+   "fecha": "2026-12-29",
    "filas": [
     {
      "puesto": 1,
      "modelo": "GPT-6.3 Astra (Max)",
      "empresa": "openai",
-     "puntos": 1936,
+     "puntos": 1933,
      "licencia": "Proprietary"
     },
     {
      "puesto": 2,
-     "modelo": "Claude Opus 5.6 (High)",
+     "modelo": "Claude Opus 5.6 (Max)",
      "empresa": "anthropic",
-     "puntos": 1861,
+     "puntos": 1914,
      "licencia": "Proprietary"
     },
     {
      "puesto": 3,
+     "modelo": "Claude Opus 5.6 (High)",
+     "empresa": "anthropic",
+     "puntos": 1862,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 4,
      "modelo": "Claude Opus 5.5 (Max)",
      "empresa": "anthropic",
      "puntos": 1821,
      "licencia": "Proprietary"
     },
     {
-     "puesto": 4,
+     "puesto": 5,
      "modelo": "Claude Fable 5.2 (xHigh)",
      "empresa": "anthropic",
      "puntos": 1816,
      "licencia": "Proprietary"
     },
     {
-     "puesto": 5,
+     "puesto": 6,
      "modelo": "GPT-6.2 Astra (Max)",
      "empresa": "openai",
      "puntos": 1778,
      "licencia": "Proprietary"
     },
     {
-     "puesto": 6,
+     "puesto": 7,
      "modelo": "Kimi K3.2 Flash (Max)",
      "empresa": "moonshot",
-     "puntos": 1773,
-     "licencia": "Proprietary"
-    },
-    {
-     "puesto": 7,
-     "modelo": "Claude Sonnet 5.5 (xHigh)",
-     "empresa": "anthropic",
-     "puntos": 1770,
+     "puntos": 1772,
      "licencia": "Proprietary"
     },
     {
      "puesto": 8,
+     "modelo": "Claude Sonnet 5.5 (xHigh)",
+     "empresa": "anthropic",
+     "puntos": 1769,
+     "licencia": "Proprietary"
+    },
+    {
+     "puesto": 9,
      "modelo": "GPT-6 Astra (Max)",
      "empresa": "openai",
      "puntos": 1766,
      "licencia": "Proprietary"
     },
     {
-     "puesto": 9,
+     "puesto": 10,
      "modelo": "Gemini 4 Neon (xHigh)",
      "empresa": "google",
-     "puntos": 1761,
-     "licencia": "Proprietary"
-    },
-    {
-     "puesto": 10,
-     "modelo": "Gemini 4 Carbon (High)",
-     "empresa": "google",
-     "puntos": 1759,
+     "puntos": 1760,
      "licencia": "Proprietary"
     }
    ]
