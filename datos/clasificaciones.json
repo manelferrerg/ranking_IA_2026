@@ -230,20 +230,20 @@
   },
   "imagen": {
    "titulo": "Crear imágenes",
-   "fecha": "2026-12-16",
+   "fecha": "2026-12-29",
    "filas": [
     {
      "puesto": 1,
      "modelo": "GPT-Image-2.5 Sunburst",
      "empresa": "openai",
-     "puntos": 1428,
+     "puntos": 1429,
      "licencia": "Proprietary"
     },
     {
      "puesto": 2,
      "modelo": "GPT-Image-2.6 Sunburst (Medium)",
      "empresa": "openai",
-     "puntos": 1415,
+     "puntos": 1416,
      "licencia": "Proprietary"
     },
     {
@@ -262,44 +262,44 @@
     },
     {
      "puesto": 5,
-     "modelo": "MAI-Image-2.7",
-     "empresa": "microsoft-ai",
-     "puntos": 1378,
-     "licencia": "Proprietary"
-    },
-    {
-     "puesto": 6,
      "modelo": "GPT-Image-2.6 Flare (Medium)",
      "empresa": "openai",
      "puntos": 1376,
      "licencia": "Proprietary"
     },
     {
+     "puesto": 6,
+     "modelo": "MAI-Image-2.7",
+     "empresa": "microsoft-ai",
+     "puntos": 1374,
+     "licencia": "Proprietary"
+    },
+    {
      "puesto": 7,
      "modelo": "Muse Image 2",
      "empresa": "meta",
-     "puntos": 1368,
+     "puntos": 1365,
      "licencia": "Proprietary"
     },
     {
      "puesto": 8,
-     "modelo": "Gemini Nano Banana 3",
-     "empresa": "google",
-     "puntos": 1341,
+     "modelo": "Qwen-Image-3.5",
+     "empresa": "alibaba",
+     "puntos": 1338,
      "licencia": "Proprietary"
     },
     {
      "puesto": 9,
-     "modelo": "MAI-Image-2.6",
-     "empresa": "microsoft-ai",
-     "puntos": 1329,
+     "modelo": "Gemini Nano Banana 3",
+     "empresa": "google",
+     "puntos": 1338,
      "licencia": "Proprietary"
     },
     {
      "puesto": 10,
-     "modelo": "Grok Imagine Image 2.0",
-     "empresa": "xai",
-     "puntos": 1318,
+     "modelo": "MAI-Image-2.6",
+     "empresa": "microsoft-ai",
+     "puntos": 1329,
      "licencia": "Proprietary"
     }
    ]
