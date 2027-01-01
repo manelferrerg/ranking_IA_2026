@@ -1,5 +1,5 @@
 {
- "publicado": "2026-12-31",
+ "publicado": "2027-01-01",
  "enlaces": {},
  "redirige": {
   "chat:mimo": "mi.com"
@@ -262,7 +262,8 @@
   "faceapp": "App Store",
   "snow": "App Store",
   "facemoji-keyboard": "App Store",
-  "google-antigravity": "web"
+  "google-antigravity": "web",
+  "venice": "web"
  },
  "revisado": true
 }
