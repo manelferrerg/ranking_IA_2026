@@ -192,8 +192,9 @@ const comoSeHizo = [
 
 /* ---------- Página ---------- */
 // Encima de las novedades va, a la vista, la de los últimos días que afecta al producto mejor situado.
+// Si ninguna es de un producto, antes una escrita a mano que una automática.
 const puesto = n => productoPor.get(n.producto)?.n ?? Infinity;
-const destacada = novedades.filter(n => diasEntre(n.fecha, novedades[0].fecha) <= 7).sort((a, b) => puesto(a) - puesto(b))[0];
+const destacada = novedades.filter(n => diasEntre(n.fecha, novedades[0].fecha) <= 7).sort((a, b) => puesto(a) - puesto(b) || !!a.auto - !!b.auto)[0];
 const lider = clas.arena.texto;
 const tira = (id, antes, texto) => `<button type="button" data-ir="${id}"><span>${antes} <b>${esc(texto)}</b> ›</span></button>`;
 const tiras = `<div class="tiras">${tira('novedades', 'Novedad destacada:', destacada.titulo)}${lider ? tira('clasificaciones', 'Mejor modelo según Arena:', lider.filas[0].modelo) : ''}</div>`;
