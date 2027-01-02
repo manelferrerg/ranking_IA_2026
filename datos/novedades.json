@@ -1,4 +1,5 @@
 [
+{"fecha":"2027-01-02","tipo":"entra","titulo":"Modelo nuevo para chatear: River-1-Base","texto":"Detectado en HuggingChat. Sin revisar todavía.","enlace":"https://huggingface.co/chat/models/riverai-org/River-1-Base","producto":null,"auto":true},
 {"fecha":"2026-12-28","tipo":"entra","titulo":"Diez IA conocidas entran en la lista","texto":"DeepL y GitHub Copilot entran con 75; Mistral Vibe (antes Le Chat), Google Flow, Bolt.new y v0, con 65; Krea, Consensus y Luma, con 60, y Lumo, con 55. El ranking pasa de 130 a 140.","enlace":null,"producto":null,"auto":false},
 {"fecha":"2026-12-24","tipo":"cambia","titulo":"Página nueva","texto":"Diseño nuevo, con las IA agrupadas por tipo, filtros rápidos, favoritas, este apartado de novedades y revisión diaria automática.","enlace":null,"producto":null,"auto":false},
 {"fecha":"2026-12-24","tipo":"sale","titulo":"Cinco productos cerrados salen del ranking","texto":"Sora, DreamStudio, Remove.bg, Anything y Mem, que se apaga en enero, quedan en un grupo aparte, sin puesto ni nota. El ranking pasa de 135 a 130.","enlace":null,"producto":null,"auto":false},
