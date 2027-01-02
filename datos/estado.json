@@ -1,5 +1,5 @@
 {
- "publicado": "2027-01-01",
+ "publicado": "2027-01-02",
  "enlaces": {},
  "redirige": {
   "chat:mimo": "mi.com"
@@ -126,6 +126,7 @@
   "openai/gpt-oss-safeguard-20b",
   "particle-ai/particle-1",
   "reflection/Beam-1.0-501B-A23B",
+  "riverai-org/River-1-Base",
   "scaledown/toolcall",
   "tencent/Hy4",
   "tencent/Hy4-flash",
@@ -147,6 +148,12 @@
   "~z-ai/glm-latest"
  ],
  "detectados": [
+  {
+   "id": "riverai-org/River-1-Base",
+   "visto": "2027-01-02",
+   "donde": "HuggingChat",
+   "enlace": "https://huggingface.co/chat/models/riverai-org/River-1-Base"
+  },
   {
    "id": "tencent/Hy4.1-flash",
    "visto": "2026-12-22",
@@ -176,12 +183,6 @@
    "visto": "2026-11-18",
    "donde": "HuggingChat",
    "enlace": "https://huggingface.co/chat/models/RadixArk/DaisyRose-27B"
-  },
-  {
-   "id": "tencent/Hy4-flash",
-   "visto": "2026-11-17",
-   "donde": "HuggingChat",
-   "enlace": "https://huggingface.co/chat/models/tencent/Hy4-flash"
   }
  ],
  "espanol": {
