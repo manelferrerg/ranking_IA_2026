@@ -180,7 +180,7 @@ const puntos = l => `<ul class="puntos">${l.map(x => `<li>${enlaces(x)}</li>`).j
 const CAB = ['Ejemplo', 'Filas', 'Del artículo (54)', 'Solo a16z', 'Fuera de las fuentes', 'Posiciones comprobables', 'Erróneas', 'Observación'];
 const comoSeHizo = [
   grupo('Cómo se pone la nota', '', `<p class="intro">${esc(como.metodo)}</p>`, { id: 'nota' }),
-  grupo('Qué se actualiza solo', '', `<p class="intro">Cada mañana, GitHub prueba los enlaces, busca modelos nuevos para chatear, comprueba cuáles siguen siendo gratis y guarda la clasificación de Arena. Solo publica si algo cambia. Un enlace se marca como caído después de tres días sin abrirse. Las notas y los puestos no cambian solos: se revisan una vez por semana.</p><p class="intro">Los filtros solo cuentan lo comprobado. «Sin registro» exige una fuente que lo diga, y «En español», que la web o la ficha de la App Store lo ofrezcan. Puede haber más productos que lo cumplan.</p>`),
+  grupo('Qué se actualiza solo', '', `<p class="intro">Cada noche, GitHub prueba los enlaces, busca modelos nuevos para chatear, comprueba cuáles siguen siendo gratis y guarda la clasificación de Arena. Solo publica si algo cambia. Un enlace se marca como caído después de tres días sin abrirse. Las notas y los puestos no cambian solos: se revisan una vez por semana.</p><p class="intro">Los filtros solo cuentan lo comprobado. «Sin registro» exige una fuente que lo diga, y «En español», que la web o la ficha de la App Store lo ofrezcan. Puede haber más productos que lo cumplan.</p>`),
   grupo('Origen de los datos y criterios', internos.length, internos.map(articulo).join('')),
   grupo('Menciones sin ficha propia', como.sinFila.length, `<p class="intro">Aparecían en los ejemplos, pero son modelos, funciones o apps que no son de IA generativa.</p>${como.sinFila.map(([n, t, a]) => `<article class="art"><h3>${esc(n)}</h3><p>${t}${a === '—' ? '' : ` <b>Ver:</b> ${a}.`}</p></article>`).join('')}`),
   grupo('Contraste de los 17 ejemplos', '', `<p class="intro">La primera versión, del 8 de octubre de 2026, se hizo comparando 17 listas de ejemplo con el artículo de Marketing4eCommerce y con a16z. Sumaban 166 nombres: 135 productos y 17 menciones sin ficha, una vez quitados los repetidos.</p><div class="scroll"><table><thead><tr>${CAB.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${como.ejemplos.map(f => `<tr>${f.map((c, i) => `<td${i < 7 ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${puntos(como.conclusiones)}`),
@@ -192,8 +192,9 @@ const comoSeHizo = [
 
 /* ---------- Página ---------- */
 // Encima de las novedades va, a la vista, la de los últimos días que afecta al producto mejor situado.
+// Si ninguna es de un producto, antes una escrita a mano que una automática.
 const puesto = n => productoPor.get(n.producto)?.n ?? Infinity;
-const destacada = novedades.filter(n => diasEntre(n.fecha, novedades[0].fecha) <= 7).sort((a, b) => puesto(a) - puesto(b))[0];
+const destacada = novedades.filter(n => diasEntre(n.fecha, novedades[0].fecha) <= 7).sort((a, b) => puesto(a) - puesto(b) || !!a.auto - !!b.auto)[0];
 const lider = clas.arena.texto;
 const tira = (id, antes, texto) => `<button type="button" data-ir="${id}"><span>${antes} <b>${esc(texto)}</b> ›</span></button>`;
 const tiras = `<div class="tiras">${tira('novedades', 'Novedad destacada:', destacada.titulo)}${lider ? tira('clasificaciones', 'Mejor modelo según Arena:', lider.filas[0].modelo) : ''}</div>`;

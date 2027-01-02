@@ -17,11 +17,11 @@ La página se monta sola a partir de los datos. `index.html` no se edita a mano.
 
 Si un producto cierra, ponle `"cerrado": true` y quítale el puesto (`n`) y la nota (`score`): sale en un grupo aparte. Los demás puestos tienen que seguir sin huecos.
 
-Después, `node auto/montar.mjs` rehace la página. Si no lo ejecutas, lo hace GitHub a la mañana siguiente.
+Después, `node auto/montar.mjs` rehace la página. Si no lo ejecutas, lo hace GitHub esa noche.
 
 ## Revisión diaria
 
-GitHub ejecuta `auto/actualizar.sh` cada mañana a las 7:45 de Madrid (8:45 en verano). También se puede lanzar a mano en **Actions > Revisar el ranking cada mañana > Run workflow**.
+GitHub ejecuta `auto/actualizar.sh` dos veces cada noche, a las 21:20 y a las 3:20 de Madrid (una hora más en verano). Puede empezar hasta diez horas tarde: por eso va de noche y repetida. También se puede lanzar a mano en **Actions > Revisar el ranking cada día > Run workflow**.
 
 - Prueba todos los enlaces. Avisa de los que llevan tres días sin abrirse y de los que pasan a otra web.
 - Busca modelos nuevos en HuggingChat y OpenRouter, y comprueba cuáles son gratis.

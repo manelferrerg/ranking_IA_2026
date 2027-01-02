@@ -264,7 +264,13 @@
   "snow": "App Store",
   "facemoji-keyboard": "App Store",
   "google-antigravity": "web",
-  "venice": "web"
+  "venice": "web",
+  "deepl": "web",
+  "github-copilot": "web",
+  "google-flow": "web",
+  "krea": "web",
+  "mistral-vibe": "App Store",
+  "lumo": "App Store"
  },
  "revisado": true
 }

@@ -1,4 +1,4 @@
-// Revisión diaria. La ejecuta GitHub cada mañana (ver .github/workflows/actualizar.yml).
+// Revisión diaria. La ejecuta GitHub cada noche (ver .github/workflows/actualizar.yml).
 //  1. Enlaces: avisa de los que llevan 3 días caídos y de los que empiezan a llevar a otra web.
 //  2. Chats sin interfaz propia: mira cuáles siguen en HuggingChat, cuáles son gratis en
 //     OpenRouter y qué modelos nuevos han aparecido.
@@ -183,7 +183,9 @@ async function revisarChats() {
   const anteriores = new Map(estado.detectados.map(d => [d.id, d]));
   const detectados = new Map();
   for (const m of candidatos) {
-    const nuevo = primeraVez ? m.fecha && diasEntre(m.fecha, HOY) <= DIAS_COMO_NUEVO : !estado.vistos.includes(m.id);
+    // HuggingChat vuelve a sacar a veces modelos de hace años: solo cuentan los recientes.
+    const reciente = m.fecha ? diasEntre(m.fecha, HOY) <= DIAS_COMO_NUEVO : !primeraVez;
+    const nuevo = reciente && !estado.vistos.includes(m.id);
     const previo = anteriores.get(m.id);
     if (!nuevo && !previo) continue;
     const visto = previo?.visto || (primeraVez ? m.fecha : HOY);
